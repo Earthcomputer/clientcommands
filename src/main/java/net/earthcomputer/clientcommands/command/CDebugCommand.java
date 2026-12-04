@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.util.StringRepresentable;
 
-import static dev.xpple.clientarguments.arguments.CEnumArgument.*;
+import static dev.xpple.clientarguments.arguments.CStringRepresentableArgument.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class CDebugCommand {
@@ -14,7 +14,7 @@ public class CDebugCommand {
         dispatcher.register(literal("cdebug")
             .executes(ctx -> execute(ctx.getSource(), DebugScreenType.OVERLAY))
             .then(argument("type", enumArg(DebugScreenType.class))
-                .executes(ctx -> execute(ctx.getSource(), getEnum(ctx, "type"))))
+                .executes(ctx -> execute(ctx.getSource(), getStringRepresentable(ctx, "type"))))
         );
     }
 

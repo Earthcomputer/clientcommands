@@ -11,10 +11,19 @@ on:
         required: false
         default: ''
 jobs:
+  # A workflow where every job is skipped fails, so this placeholder job keeps it passing in the meantime.
+  old_server_client_gametest_disabled:
+    name: Old Server Client Game Tests (disabled)
+    if: true
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Old server client game tests are disabled until ViaFabricPlus supports this Minecraft version"
+
   # splits the server versions into ranges, and tests one random version from each range in parallel jobs, as testing
   # every version takes a long time. Versions given in the workflow inputs are all tested
   prepare_test_matrix:
     name: Prepare Test Matrix
+    if: false
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.test_matrix.outputs.matrix }}

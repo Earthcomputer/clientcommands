@@ -34,10 +34,8 @@ import net.minecraft.network.chat.contents.data.DataSource;
 import net.minecraft.network.chat.contents.data.EntityDataSource;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.util.CompilableString;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -159,7 +157,7 @@ public final class CComponentUtil {
                 });
                 Component separator = nbt.separator().isPresent() ? updateForEntity(source, nbt.separator().get(), entity, recursionDepth) : ComponentUtils.DEFAULT_NO_STYLE_SEPARATOR;
                 if (nbt.interpreting()) {
-                    RegistryOps<Tag> ops = source.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+                    RegistryOps<Tag> ops = source.holderLookups().createSerializationContext(NbtOps.INSTANCE);
                     yield tags.flatMap(tag -> {
                         try {
                             Component nestedComponent = ComponentSerialization.CODEC.parse(ops, tag).getOrThrow();
@@ -221,7 +219,7 @@ public final class CComponentUtil {
             case BlockDataSource(Coordinates coordinates) -> {
                 BlockPos pos = getBlockPos(source, coordinates);
                 BlockEntity be = source.getLevel().getBlockEntity(pos);
-                yield be == null ? Stream.empty() : Stream.of(be.saveWithFullMetadata(source.registryAccess()));
+                yield be == null ? Stream.empty() : Stream.of(be.saveWithFullMetadata(source.holderLookups()));
             }
             case EntityDataSource(CompilableString<EntitySelector> selectorStr) -> {
                 CEntitySelector selector = new CEntitySelectorParser(new StringReader(selectorStr.source()), true).parse();
@@ -235,22 +233,8 @@ public final class CComponentUtil {
         Vec3 sourcePos = source.getPosition();
         return switch (pos) {
             case WorldCoordinates worldCoords -> BlockPos.containing(worldCoords.x().get(sourcePos.x), worldCoords.y().get(sourcePos.y), worldCoords.z().get(sourcePos.z));
-            case LocalCoordinates localCoords -> {
-                Vec2 rotation = source.getRotation();
-                float yawX = Mth.cos((rotation.y + 90) * Mth.DEG_TO_RAD);
-                float yawZ = Mth.sin((rotation.y + 90) * Mth.DEG_TO_RAD);
-                float forwardsHPitch = Mth.cos(-rotation.x * Mth.DEG_TO_RAD);
-                float forwardsVPitch = Mth.sin(-rotation.x * Mth.DEG_TO_RAD);
-                float upHPitch = Mth.cos((-rotation.x + 90) * Mth.DEG_TO_RAD);
-                float upVPitch = Mth.sin((-rotation.x + 90) * Mth.DEG_TO_RAD);
-                Vec3 forwardsVec = new Vec3(yawX * forwardsHPitch, forwardsVPitch, yawZ * forwardsHPitch);
-                Vec3 upVec = new Vec3(yawX * upHPitch, upVPitch, yawZ * upHPitch);
-                Vec3 leftVec = forwardsVec.cross(upVec).scale(-1.0);
-                double dx = forwardsVec.x * localCoords.forwards() + upVec.x * localCoords.up() + leftVec.x * localCoords.left();
-                double dy = forwardsVec.y * localCoords.forwards() + upVec.y * localCoords.up() + leftVec.y * localCoords.left();
-                double dz = forwardsVec.z * localCoords.forwards() + upVec.z * localCoords.up() + leftVec.z * localCoords.left();
-                yield BlockPos.containing(sourcePos.x + dx, sourcePos.y + dy, sourcePos.z + dz);
-            }
+            case LocalCoordinates.XYZ localCoords -> BlockPos.containing(localCoords.apply(sourcePos, source.getRotation()));
+            case LocalCoordinates.XZ localCoords -> BlockPos.containing(localCoords.apply(sourcePos, source.getRotation()));
             default -> BlockPos.ZERO;
         };
     }

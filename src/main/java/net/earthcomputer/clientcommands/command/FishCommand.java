@@ -12,7 +12,6 @@ import net.earthcomputer.clientcommands.util.CComponentUtil;
 import net.earthcomputer.clientcommands.util.MultiVersionCompat;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.Item;
@@ -36,7 +35,7 @@ public class FishCommand {
             .append(" ")
             .append(CComponentUtil.getCommandTextComponent("commands.client.enable", "/cconfig clientcommands fishingManipulation set MANUAL")));
 
-    public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher, CommandBuildContext context) {
+    public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
         if (MultiVersionCompat.INSTANCE.getProtocolVersion() >= MultiVersionCompat.V1_20) {
             return; // fishing manipulation patched in 1.20
         }
@@ -48,10 +47,10 @@ public class FishCommand {
             .then(literal("list-goals")
                 .executes(ctx -> listGoals(ctx.getSource())))
             .then(literal("add-goal")
-                .then(argument("goal", withString(clientItemPredicate(context)))
+                .then(argument("goal", withString(clientItemPredicate()))
                     .executes(ctx -> addGoal(ctx.getSource(), getWithString(ctx, "goal", ClientItemPredicateArgument.ClientItemPredicate.class)))))
             .then(literal("add-enchanted-goal")
-                .then(argument("goal", withString(itemAndEnchantmentsPredicate(context).withItemPredicate(ENCHANTABLE_ITEMS::contains).withEnchantmentPredicate((item, ench) -> ench.is(EnchantmentTags.ON_RANDOM_LOOT)).constrainMaxLevel()))
+                .then(argument("goal", withString(itemAndEnchantmentsPredicate().withItemPredicate(ENCHANTABLE_ITEMS::contains).withEnchantmentPredicate((item, ench) -> ench.is(EnchantmentTags.ON_RANDOM_LOOT)).constrainMaxLevel()))
                     .executes(ctx -> addEnchantedGoal(ctx.getSource(), getWithString(ctx, "goal", ItemAndEnchantmentsPredicate.class)))))
             .then(literal("remove-goal")
                 .then(argument("index", integer(1))

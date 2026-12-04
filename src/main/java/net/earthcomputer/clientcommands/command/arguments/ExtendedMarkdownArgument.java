@@ -11,7 +11,7 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
@@ -107,7 +107,7 @@ public class ExtendedMarkdownArgument implements ArgumentType<MutableComponent> 
                 int cursor = reader.getCursor();
                 suggestor = builder -> {
                     SuggestionsBuilder newBuilder = builder.createOffset(cursor);
-                    SharedSuggestionProvider.suggest(FormattedCode.CODES.keySet().stream().map(str -> str + '{'), newBuilder);
+                    SuggestionContext.suggest(FormattedCode.CODES.keySet().stream().map(str -> str + '{'), newBuilder);
                     builder.add(newBuilder);
                 };
 
@@ -150,7 +150,7 @@ public class ExtendedMarkdownArgument implements ArgumentType<MutableComponent> 
                             int argStart = reader.getCursor();
                             suggestor = builder -> {
                                 SuggestionsBuilder newBuilder = builder.createOffset(argStart);
-                                SharedSuggestionProvider.suggest(styler.suggestions(), newBuilder);
+                                SuggestionContext.suggest(styler.suggestions(), newBuilder);
                                 builder.add(newBuilder);
                             };
                             arguments.add(readArgument());

@@ -7,12 +7,13 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import dev.xpple.clientarguments.ClientArguments;
 import dev.xpple.clientarguments.arguments.CEntityArgument;
 import dev.xpple.clientarguments.arguments.CEntitySelector;
 import dev.xpple.clientarguments.arguments.CEntitySelectorParser;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -55,23 +56,21 @@ public class EntityUUIDArgument implements ArgumentType<EntityUUIDArgument.Resul
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        if (context.getSource() instanceof SharedSuggestionProvider commandSource) {
-            StringReader stringReader = new StringReader(builder.getInput());
-            stringReader.setCursor(builder.getStart());
-            CEntitySelectorParser entitySelectorParser = new CEntitySelectorParser(stringReader, true);
+        SuggestionContext commandSource = ClientArguments.toSuggestionContext(context.getSource());
+        StringReader stringReader = new StringReader(builder.getInput());
+        stringReader.setCursor(builder.getStart());
+        CEntitySelectorParser entitySelectorParser = new CEntitySelectorParser(stringReader, true);
 
-            try {
-                entitySelectorParser.parse();
-            } catch (CommandSyntaxException ignored) {
-            }
-
-            return entitySelectorParser.fillSuggestions(builder, builderx -> {
-                Collection<String> collection = commandSource.getOnlinePlayerNames();
-                Iterable<String> iterable = Iterables.concat(collection, commandSource.getSelectedEntities());
-                SharedSuggestionProvider.suggest(iterable, builderx);
-            });
+        try {
+            entitySelectorParser.parse();
+        } catch (CommandSyntaxException ignored) {
         }
-        return Suggestions.empty();
+
+        return entitySelectorParser.fillSuggestions(builder, builderx -> {
+            Collection<String> collection = commandSource.onlinePlayerNames();
+            Iterable<String> iterable = Iterables.concat(collection, commandSource.selectedEntities());
+            SuggestionContext.suggest(iterable, builderx);
+        });
     }
 
     @Override

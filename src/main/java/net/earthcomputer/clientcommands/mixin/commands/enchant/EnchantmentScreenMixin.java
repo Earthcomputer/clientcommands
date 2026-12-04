@@ -20,8 +20,8 @@ public abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enc
         super(menu, inventory, title);
     }
 
-    @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void postExtract(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float ignored, CallbackInfo ci) {
+    @Inject(method = "extractBackground", at = @At("TAIL"))
+    private void postExtractBackground(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (EnchantmentCracker.isEnchantingPredictionEnabled()) {
             EnchantmentCracker.extractEnchantmentGUIOverlay(graphics, this.menu);
         }

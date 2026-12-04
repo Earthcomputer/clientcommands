@@ -5,7 +5,7 @@ import dev.xpple.clientarguments.arguments.CEntitySelector;
 import net.earthcomputer.clientcommands.event.ClientConnectionEvents;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.client.multiplayer.ClientSuggestionContext;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.entity.Entity;
 import org.apache.commons.lang3.tuple.Pair;
@@ -45,7 +45,7 @@ public class RenderSettings {
         if (minecraft.player == null) {
             return;
         }
-        FabricClientCommandSource source = (FabricClientCommandSource) new ClientSuggestionProvider(minecraft.getConnection(), minecraft, PermissionSet.ALL_PERMISSIONS);
+        FabricClientCommandSource source = (FabricClientCommandSource) new ClientSuggestionContext(minecraft.getConnection(), minecraft, PermissionSet.ALL_PERMISSIONS);
 
         disabledEntities.clear();
         for (var filter : entityRenderSelectors) {

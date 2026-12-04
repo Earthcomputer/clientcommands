@@ -9,6 +9,7 @@ accessible field net/minecraft/client/gui/components/AbstractButton TEXT_MARGIN 
 # Command Handling
 accessible field net/minecraft/client/gui/Hud overlayMessageTime I
 accessible field net/minecraft/client/gui/components/CommandSuggestions ARGUMENT_STYLES Ljava/util/List;
+accessible field net/minecraft/commands/CommandBox dispatcher Lcom/mojang/brigadier/CommandDispatcher;
 
 # Data Query Handler
 accessible field net/minecraft/client/DebugQueryHandler transactionId I

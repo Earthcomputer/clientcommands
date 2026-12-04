@@ -3,7 +3,6 @@ package net.earthcomputer.clientcommands.command;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -14,10 +13,10 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class CalcStackCommand {
 
-    public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher, CommandBuildContext context) {
+    public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
         dispatcher.register(literal("ccalcstack")
             .then(argument("count", integer(0))
-                .then(argument("item", itemStack(context))
+                .then(argument("item", itemStack())
                 .executes(ctx -> {
                     ItemStack stack = getItemStackArgument(ctx, "item").createItemStack(1);
                     return getStackSize(ctx.getSource(), stack, getInteger(ctx, "count"));

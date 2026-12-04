@@ -1,15 +1,15 @@
 package net.earthcomputer.clientcommands.mixin.commands.alias;
 
 import net.earthcomputer.clientcommands.interfaces.IClientSuggestionsProvider_Alias;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.client.multiplayer.ClientSuggestionContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
 import java.util.HashSet;
 import java.util.Set;
 
-@Mixin(ClientSuggestionProvider.class)
-public class ClientSuggestionProviderMixin implements IClientSuggestionsProvider_Alias {
+@Mixin(ClientSuggestionContext.class)
+public class ClientSuggestionContextMixin implements IClientSuggestionsProvider_Alias {
     @Unique
     private final Set<String> seenAliases = new HashSet<>();
 

@@ -131,7 +131,7 @@ public class AliasCommand {
             command = "/" + command;
         }
 
-        for (CommandDispatcher<FabricClientCommandSource> dispatcher : new CommandDispatcher[] { getActiveDispatcher(), Minecraft.getInstance().getConnection().getCommands() }) {
+        for (CommandDispatcher<FabricClientCommandSource> dispatcher : new CommandDispatcher[] { getActiveDispatcher(), Minecraft.getInstance().getConnection().commandSuggestions().dispatcher }) {
             dispatcher.register(literal(key)
                     .executes(ctx -> executeAliasCommand(source, key, null))
                     .then(argument("arguments", greedyString())
@@ -160,7 +160,7 @@ public class AliasCommand {
     private static int removeAlias(FabricClientCommandSource source, String key) throws CommandSyntaxException {
         if (aliasMap.containsKey(key)) {
             BrigadierRemover.of(getActiveDispatcher()).get(key).remove();
-            BrigadierRemover.of(Minecraft.getInstance().getConnection().getCommands()).get(key).remove();
+            BrigadierRemover.of(Minecraft.getInstance().getConnection().commandSuggestions().dispatcher).get(key).remove();
             aliasMap.remove(key);
         } else {
             throw NOT_FOUND_EXCEPTION.create(key);

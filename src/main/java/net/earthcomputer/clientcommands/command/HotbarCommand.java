@@ -39,7 +39,7 @@ public class HotbarCommand {
         HotbarManager manager = minecraft.getHotbarManager();
         Hotbar hotbar = manager.get(index - 1);
 
-        hotbar.storeFrom(source.getPlayer().getInventory(), source.registryAccess());
+        hotbar.storeFrom(source.getPlayer().getInventory(), source.holderLookups());
         manager.save();
 
         Component loadKey = minecraft.options.keyLoadHotbarActivator.getTranslatedKeyMessage();
@@ -59,7 +59,7 @@ public class HotbarCommand {
 
         HotbarManager manager = minecraft.getHotbarManager();
         Hotbar hotbar = manager.get(index - 1);
-        List<ItemStack> hotbarItems = hotbar.load(source.registryAccess());
+        List<ItemStack> hotbarItems = hotbar.load(source.holderLookups());
 
         for (int slot = 0; slot < Inventory.getSelectionSize(); slot++) {
             ItemStack stack = hotbarItems.get(slot);

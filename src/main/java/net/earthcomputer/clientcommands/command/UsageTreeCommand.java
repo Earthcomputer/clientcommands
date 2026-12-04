@@ -8,7 +8,7 @@ import com.mojang.brigadier.tree.CommandNode;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
@@ -35,7 +35,7 @@ public class UsageTreeCommand {
                 .then(
                     argument("command", greedyString())
                         .suggests((ctx, builder) ->
-                            SharedSuggestionProvider.suggest(getFlag(ctx, FLAG_DISPATCHER).apply(dispatcher).getRoot()
+                            SuggestionContext.suggest(getFlag(ctx, FLAG_DISPATCHER).apply(dispatcher).getRoot()
                                 .getChildren()
                                 .stream()
                                 .map(CommandNode::getUsageText)
@@ -44,7 +44,7 @@ public class UsageTreeCommand {
                         .executes(ctx -> usageCommand(ctx.getSource(), getString(ctx, "command"), getFlag(ctx, FLAG_DISPATCHER).apply(dispatcher)))
                 )
         );
-        FLAG_DISPATCHER.addToCommand(dispatcher, cusagetree, ctx -> d -> (CommandDispatcher<FabricClientCommandSource>) (CommandDispatcher<?>) Objects.requireNonNull(Minecraft.getInstance().getConnection()).getCommands());
+        FLAG_DISPATCHER.addToCommand(dispatcher, cusagetree, ctx -> d -> (CommandDispatcher<FabricClientCommandSource>) (CommandDispatcher<?>) Objects.requireNonNull(Minecraft.getInstance().getConnection()).commandSuggestions().dispatcher);
     }
 
     private static int usage(FabricClientCommandSource source, CommandDispatcher<FabricClientCommandSource> dispatcher) {

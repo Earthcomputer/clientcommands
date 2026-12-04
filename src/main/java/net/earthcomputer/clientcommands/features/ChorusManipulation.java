@@ -14,7 +14,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Consumable;
@@ -189,7 +188,7 @@ public class ChorusManipulation {
         for (int attempt = 0; attempt < 16; attempt++) {
             double x = pos.x() + (rand.nextDouble() - 0.5) * diameter;
             double yOffset = protocolVersion >= MultiVersionCompat.V1_21_2 ? (rand.nextDouble() - 0.5) * diameter : rand.nextInt(16) - 8;
-            double y = Mth.clamp(pos.y() + yOffset, level.getMinY(), maxY);
+            double y = Math.clamp(pos.y() + yOffset, level.getMinY(), maxY);
             double z = pos.z() + (rand.nextDouble() - 0.5) * diameter;
             Vec3 landingPos = getTeleportDestination(player, level, x, y, z);
             if (landingPos != null) {

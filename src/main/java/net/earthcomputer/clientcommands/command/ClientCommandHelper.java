@@ -12,7 +12,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.client.multiplayer.ClientSuggestionContext;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -61,15 +61,15 @@ public class ClientCommandHelper {
     }
 
     /**
-     * Our command source mixins target {@link ClientSuggestionProvider}, which is what Fabric API executes client
+     * Our command source mixins target {@link ClientSuggestionContext}, which is what Fabric API executes client
      * commands with. Other implementations of the API (e.g. Forgified Fabric API on NeoForge, via Sinytra Connector)
      * may execute them with a different source, in which case we fall back to the connection's suggestions provider.
      */
-    public static ClientSuggestionProvider getSuggestionsProvider(FabricClientCommandSource source) {
-        if (source instanceof ClientSuggestionProvider suggestionsProvider) {
+    public static ClientSuggestionContext getSuggestionsProvider(FabricClientCommandSource source) {
+        if (source instanceof ClientSuggestionContext suggestionsProvider) {
             return suggestionsProvider;
         }
-        return Objects.requireNonNull(source.getClient().getConnection()).getSuggestionsProvider();
+        return (ClientSuggestionContext) Objects.requireNonNull(source.getClient().getConnection()).getSuggestionsProvider();
     }
 
     public static void sendError(Component error) {

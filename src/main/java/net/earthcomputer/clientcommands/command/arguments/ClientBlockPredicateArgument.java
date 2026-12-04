@@ -7,10 +7,12 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.datafixers.util.Either;
+import dev.xpple.clientarguments.ClientArguments;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandBox;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
@@ -33,16 +35,14 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 
 public class ClientBlockPredicateArgument implements ArgumentType<ClientBlockPredicateArgument.ParseResult> {
-    private final HolderLookup<Block> holderLookup;
     private boolean allowNbt = true;
     private boolean allowTags = true;
 
-    private ClientBlockPredicateArgument(CommandBuildContext context) {
-        holderLookup = context.lookupOrThrow(Registries.BLOCK);
+    private ClientBlockPredicateArgument() {
     }
 
-    public static ClientBlockPredicateArgument blockPredicate(CommandBuildContext context) {
-        return new ClientBlockPredicateArgument(context);
+    public static ClientBlockPredicateArgument blockPredicate() {
+        return new ClientBlockPredicateArgument();
     }
 
     public ClientBlockPredicateArgument disallowNbt() {
@@ -57,13 +57,23 @@ public class ClientBlockPredicateArgument implements ArgumentType<ClientBlockPre
 
     @Override
     public ParseResult parse(StringReader stringReader) throws CommandSyntaxException {
+        return parse(stringReader, CommandBox.grabParseContext());
+    }
+
+    @Override
+    public <S> ParseResult parse(StringReader stringReader, S source) throws CommandSyntaxException {
+        HolderGetter<Block> holderLookup = ClientArguments.toParseContext(source).holderGetters().lookupOrThrow(Registries.BLOCK);
         var result = BlockStateParser.parseForTesting(holderLookup, stringReader, allowNbt);
         return new ParseResult(result, holderLookup);
     }
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return BlockStateParser.fillSuggestions(holderLookup, builder, allowTags, allowNbt);
+        try {
+            return BlockStateParser.fillSuggestions(ClientArguments.toSuggestionContext(context), builder, allowTags, allowNbt);
+        } catch (CommandSyntaxException e) {
+            return Suggestions.empty();
+        }
     }
 
     public static ClientBlockPredicate getBlockPredicate(CommandContext<FabricClientCommandSource> context, String arg) throws CommandSyntaxException {
@@ -220,7 +230,7 @@ public class ClientBlockPredicateArgument implements ArgumentType<ClientBlockPre
 
     public record ParseResult(
             Either<BlockStateParser.BlockResult, BlockStateParser.TagResult> result,
-            HolderLookup<Block> holderLookup
+            HolderGetter<Block> holderLookup
     ) {
     }
 

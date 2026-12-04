@@ -660,7 +660,7 @@ public class EnchantmentCracker {
         for (BlockPos bookshelfOffset : EnchantingTableBlock.BOOKSHELF_OFFSETS) {
             if (protocolVersion <= MultiVersionCompat.V1_18) {
                 // old bookshelf detection method
-                BlockPos obstructionPos = tablePos.offset(Mth.clamp(bookshelfOffset.getX(), -1, 1), 0, Mth.clamp(bookshelfOffset.getZ(), -1, 1));
+                BlockPos obstructionPos = tablePos.offset(Math.clamp(bookshelfOffset.getX(), -1, 1), 0, Math.clamp(bookshelfOffset.getZ(), -1, 1));
                 if (level.getBlockState(tablePos.offset(bookshelfOffset)).is(Blocks.BOOKSHELF) && level.getBlockState(obstructionPos).isAir()) {
                     power++;
                 }

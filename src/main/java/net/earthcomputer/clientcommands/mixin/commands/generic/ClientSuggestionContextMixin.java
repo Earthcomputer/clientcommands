@@ -6,7 +6,7 @@ import net.earthcomputer.clientcommands.command.Flag;
 import net.earthcomputer.clientcommands.interfaces.IClientSuggestionsProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.client.multiplayer.ClientSuggestionContext;
 import net.minecraft.server.permissions.PermissionSet;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -16,8 +16,8 @@ import org.spongepowered.asm.mixin.Unique;
 
 import java.util.List;
 
-@Mixin(ClientSuggestionProvider.class)
-public class ClientSuggestionsProviderMixin implements IClientSuggestionsProvider {
+@Mixin(ClientSuggestionContext.class)
+public class ClientSuggestionContextMixin implements IClientSuggestionsProvider {
     @Shadow
     @Final
     private ClientPacketListener connection;
@@ -39,7 +39,7 @@ public class ClientSuggestionsProviderMixin implements IClientSuggestionsProvide
 
     @Override
     public <T> IClientSuggestionsProvider clientcommands_withFlag(Flag<T> flag, T value) {
-        ClientSuggestionsProviderMixin source = (ClientSuggestionsProviderMixin) (Object) new ClientSuggestionProvider(this.connection, this.minecraft, this.permissions);
+        ClientSuggestionContextMixin source = (ClientSuggestionContextMixin) (Object) new ClientSuggestionContext(this.connection, this.minecraft, this.permissions);
         source.flags = ImmutableMap.<Flag<?>, Object>builderWithExpectedSize(this.flags.size() + 1).putAll(this.flags).put(flag, value).build();
         return source;
     }

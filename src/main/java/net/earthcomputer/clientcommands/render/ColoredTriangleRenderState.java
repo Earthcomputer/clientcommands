@@ -1,7 +1,7 @@
 package net.earthcomputer.clientcommands.render;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
@@ -9,7 +9,7 @@ import org.joml.Matrix3x2fc;
 import org.jspecify.annotations.Nullable;
 
 public record ColoredTriangleRenderState(
-    RenderPipeline pipeline,
+    GuiPipeline pipeline,
     TextureSetup textureSetup,
     Matrix3x2fc pose,
     int x0,
@@ -23,7 +23,7 @@ public record ColoredTriangleRenderState(
     @Nullable ScreenRectangle bounds
 ) implements GuiElementRenderState {
     public ColoredTriangleRenderState(
-        RenderPipeline pipeline,
+        GuiPipeline pipeline,
         TextureSetup textureSetup,
         Matrix3x2fc pose,
         int x0,

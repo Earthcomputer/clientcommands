@@ -30,7 +30,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -107,9 +106,9 @@ public class FindItemCommand {
     }
 
     @SuppressWarnings("unchecked")
-    public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher, CommandBuildContext context) {
+    public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
         var cfinditem = dispatcher.register(literal("cfinditem")
-            .then(argument("item", withString(itemPredicate(context)))
+            .then(argument("item", withString(itemPredicate()))
                 .executes(ctx ->
                     findItem(ctx,
                         getFlag(ctx, FLAG_CLICK_INVENTORIES),

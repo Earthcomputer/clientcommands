@@ -79,7 +79,7 @@ final class ChorusManipulationTests {
 
     private static void eatWithGoal(ClientGameTestContext context, TestSingleplayerContext singleplayerContext, String goalCommand, AABB expectedArea) {
         give(singleplayerContext, Items.CHORUS_FRUIT);
-        give(singleplayerContext, Items.COBBLESTONE, 64 * 8);
+        give(singleplayerContext, Items.COBBLESTONE, 64 * 30);
         singleplayerContext.getConnection().waitForClientboundPackets();
         setKnownPlayerSeed(context, singleplayerContext, SEEDS[0]);
         runClientCommand(context, "cconfig clientcommands chorusManipulation set true");

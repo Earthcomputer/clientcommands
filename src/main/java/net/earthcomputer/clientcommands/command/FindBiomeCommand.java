@@ -10,10 +10,8 @@ import net.earthcomputer.clientcommands.util.CComponentUtil;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -34,9 +32,9 @@ public class FindBiomeCommand {
     public static final Flag<Boolean> FLAG_KEEP_SEARCHING = Flag.ofFlag("keep-searching").build();
 
     @SuppressWarnings("unchecked")
-    public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher, CommandBuildContext context) {
+    public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
         var cfindbiome = dispatcher.register(literal("cfindbiome")
-            .then(argument("biome", withString(resource(context, Registries.BIOME)))
+            .then(argument("biome", withString(resource(Registries.BIOME)))
                 .executes(ctx -> {
                     var biomeWithString = getWithString(ctx, "biome", Holder.Reference.class);
                     return findBiome(ctx, Component.translatable("commands.cfindbiome.starting", biomeWithString.string()), (Holder.Reference<Biome>) biomeWithString.value());
@@ -63,28 +61,6 @@ public class FindBiomeCommand {
             this.biome = biome;
         }
 
-        // only scan biomes at quart scale
-        @Override
-        protected void scanChunkSection(Entity cameraEntity, SectionPos sectionPos) {
-            ClientLevel level = Minecraft.getInstance().level;
-            assert level != null;
-
-            int minX = sectionPos.minBlockX(), minY = sectionPos.minBlockY(), minZ = sectionPos.minBlockZ();
-            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-
-            for (int y = 0; y < 4; y++) {
-                pos.setY(minY + y * QuartPos.SIZE);
-                for (int x = 0; x < 4; x++) {
-                    pos.setX(minX + x * QuartPos.SIZE);
-                    for (int z = 0; z < 4; z++) {
-                        pos.setZ(minZ + z * QuartPos.SIZE);
-
-                        scanBlock(cameraEntity, pos);
-                    }
-                }
-            }
-        }
-
         @Override
         protected boolean canScanChunk(Entity cameraEntity, ChunkPos pos) {
             return (closestBiome == null || hasAnyBlockCloserThan(cameraEntity, pos, closestBiome.distToCenterSqr(cameraEntity.getEyePosition(0))))
@@ -100,9 +76,9 @@ public class FindBiomeCommand {
         protected void scanBlock(Entity cameraEntity, BlockPos pos) {
             ClientLevel level = Minecraft.getInstance().level;
             assert level != null;
-            Holder<Biome> noiseBiome = level.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ()));
+            Holder<Biome> blockBiome = level.getBiome(pos.getX(), pos.getY(), pos.getZ());
             Vec3 cameraPos = cameraEntity.getEyePosition(0);
-            if ((closestBiome == null || pos.distToCenterSqr(cameraPos) < closestBiome.distToCenterSqr(cameraPos)) && noiseBiome.is(biome)) {
+            if ((closestBiome == null || pos.distToCenterSqr(cameraPos) < closestBiome.distToCenterSqr(cameraPos)) && blockBiome.is(biome)) {
                 closestBiome = pos.immutable();
                 keepSearching = false;
             }

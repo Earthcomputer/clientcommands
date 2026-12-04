@@ -13,7 +13,7 @@ import net.minecraft.world.level.GameType;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static dev.xpple.clientarguments.arguments.CEnumArgument.*;
+import static dev.xpple.clientarguments.arguments.CStringRepresentableArgument.*;
 import static dev.xpple.clientarguments.arguments.CGameProfileArgument.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
@@ -28,7 +28,7 @@ public class CGameModeCommand {
                     .executes(ctx -> getPlayerGameMode(ctx.getSource(), getSingleProfileArgument(ctx, "player")))))
             .then(literal("list")
                 .then(argument("gameMode", enumArg(GameType.class))
-                    .executes(ctx -> listWithGameMode(ctx.getSource(), getEnum(ctx, "gameMode"))))));
+                    .executes(ctx -> listWithGameMode(ctx.getSource(), getStringRepresentable(ctx, "gameMode"))))));
     }
 
     private static int getPlayerGameMode(FabricClientCommandSource source, GameProfile player) throws CommandSyntaxException {

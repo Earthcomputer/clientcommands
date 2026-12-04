@@ -7,12 +7,13 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import dev.xpple.clientarguments.ClientArguments;
 import dev.xpple.clientarguments.arguments.CItemPredicateArgument;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandBox;
 import net.minecraft.commands.arguments.item.ItemPredicateArgument;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -33,24 +34,21 @@ public class ClientItemPredicateArgument implements ArgumentType<ClientItemPredi
     private static final DynamicCommandExceptionType INVALID_ITEM_ID_EXCEPTION = new DynamicCommandExceptionType(object -> Component.translatableEscape("argument.item.id.invalid", object));
     private static final DynamicCommandExceptionType UNKNOWN_ITEM_TAG_EXCEPTION = new DynamicCommandExceptionType(object -> Component.translatableEscape("arguments.item.tag.unknown", object));
 
-    private final CItemPredicateArgument delegate;
-    private final HolderLookup<Item> holderLookup;
+    private final CItemPredicateArgument delegate = CItemPredicateArgument.itemPredicate();
 
-    private ClientItemPredicateArgument(CommandBuildContext context) {
-        this.delegate = CItemPredicateArgument.itemPredicate(context);
-        holderLookup = context.lookupOrThrow(Registries.ITEM);
+    private ClientItemPredicateArgument() {
     }
 
     /**
-     * @deprecated Use {@link #clientItemPredicate(CommandBuildContext)} instead
+     * @deprecated Use {@link #clientItemPredicate()} instead
      */
     @Deprecated
-    public static ItemPredicateArgument itemPredicate(CommandBuildContext context) {
-        return ItemPredicateArgument.itemPredicate(context);
+    public static ArgumentType<ItemPredicateArgument.Result> itemPredicate() {
+        return ItemPredicateArgument.itemPredicate();
     }
 
-    public static ClientItemPredicateArgument clientItemPredicate(CommandBuildContext context) {
-        return new ClientItemPredicateArgument(context);
+    public static ClientItemPredicateArgument clientItemPredicate() {
+        return new ClientItemPredicateArgument();
     }
 
     public static ClientItemPredicate getClientItemPredicate(CommandContext<FabricClientCommandSource> ctx, String name) {
@@ -59,6 +57,12 @@ public class ClientItemPredicateArgument implements ArgumentType<ClientItemPredi
 
     @Override
     public ClientItemPredicate parse(StringReader reader) throws CommandSyntaxException {
+        return parse(reader, CommandBox.grabParseContext());
+    }
+
+    @Override
+    public <S> ClientItemPredicate parse(StringReader reader, S source) throws CommandSyntaxException {
+        HolderGetter<Item> holderLookup = ClientArguments.toParseContext(source).holderGetters().lookupOrThrow(Registries.ITEM);
         int start = reader.getCursor();
         if (reader.canRead() && reader.peek() == '#') {
             reader.skip();
@@ -71,13 +75,13 @@ public class ClientItemPredicateArgument implements ArgumentType<ClientItemPredi
                 reader.setCursor(tagStart);
                 return UNKNOWN_ITEM_TAG_EXCEPTION.createWithContext(reader, tagId);
             });
-            return new TagPredicate(tag, delegate.parse(reader));
+            return new TagPredicate(tag, delegate.parse(reader, source));
         } else {
             Identifier itemId = Identifier.read(reader);
             reader.setCursor(start);
             ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, itemId);
             Holder<Item> item = holderLookup.get(itemKey).orElseThrow(() -> INVALID_ITEM_ID_EXCEPTION.createWithContext(reader, itemId));
-            return new ItemPredicate(item, delegate.parse(reader));
+            return new ItemPredicate(item, delegate.parse(reader, source));
         }
     }
 

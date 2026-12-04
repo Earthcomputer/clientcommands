@@ -9,13 +9,12 @@ import it.unimi.dsi.fastutil.longs.LongList;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.commands.arguments.item.ItemPredicateArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -51,11 +50,9 @@ public final class ServerFindItem {
             return;
         }
 
-        MinecraftServer server = player.level().getServer();
-        CommandBuildContext buildContext = CommandBuildContext.simple(server.registryAccess(), server.getWorldData().enabledFeatures());
         Predicate<ItemStack> predicate;
         try {
-            predicate = ItemPredicateArgument.itemPredicate(buildContext).parse(new StringReader(request.itemPredicate()));
+            predicate = ItemPredicateArgument.INSTANCE.parse(new StringReader(request.itemPredicate()), ParseContext.of(player));
         } catch (CommandSyntaxException e) {
             sendFinished(player, request.requestId(), FindItemPayloads.Finished.Reason.INVALID_ITEM);
             return;
@@ -172,7 +169,7 @@ public final class ServerFindItem {
                     playerChunk.getChessboardDistance(ChunkPos.getX(b), ChunkPos.getZ(b))
                 ));
             } else {
-                int viewDistance = Mth.clamp(player.requestedViewDistance(), 2, level.getServer().getPlayerList().getViewDistance());
+                int viewDistance = Math.clamp(player.requestedViewDistance(), 2, Math.max(2, level.getServer().getPlayerList().getViewDistance()));
                 chunks = FindItemUtil.getChunksAround(playerChunk, viewDistance);
             }
             chunksToSearch = chunks.iterator();

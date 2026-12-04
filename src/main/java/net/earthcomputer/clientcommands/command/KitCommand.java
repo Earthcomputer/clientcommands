@@ -15,10 +15,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -49,7 +49,7 @@ import java.util.Map;
 
 import static com.mojang.brigadier.arguments.StringArgumentType.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
-import static net.minecraft.commands.SharedSuggestionProvider.*;
+import static net.minecraft.commands.suggestions.SuggestionContext.*;
 
 public class KitCommand {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -102,7 +102,7 @@ public class KitCommand {
         if (kits.containsKey(name)) {
             throw ALREADY_EXISTS_EXCEPTION.create(name);
         }
-        kits.put(name, saveInventory(source.registryAccess(), source.getPlayer().getInventory()));
+        kits.put(name, saveInventory(source.holderLookups(), source.getPlayer().getInventory()));
         saveFile();
         source.sendFeedback(Component.translatable("commands.ckit.create.success", name));
         return Command.SINGLE_SUCCESS;
@@ -121,7 +121,7 @@ public class KitCommand {
         if (!kits.containsKey(name)) {
             throw NOT_FOUND_EXCEPTION.create(name);
         }
-        kits.put(name, saveInventory(source.registryAccess(), source.getPlayer().getInventory()));
+        kits.put(name, saveInventory(source.holderLookups(), source.getPlayer().getInventory()));
         saveFile();
         source.sendFeedback(Component.translatable("commands.ckit.edit.success", name));
         return Command.SINGLE_SUCCESS;
@@ -138,7 +138,7 @@ public class KitCommand {
         }
 
         Inventory tempInv = new Inventory(source.getPlayer(), source.getPlayer().equipment);
-        loadInventory(source.registryAccess(), tempInv, kit);
+        loadInventory(source.holderLookups(), tempInv, kit);
         List<Slot> slots = source.getPlayer().inventoryMenu.slots;
         for (int i = 0; i < slots.size(); i++) {
             if (slots.get(i).container == source.getPlayer().getInventory()) {
@@ -172,7 +172,7 @@ public class KitCommand {
         }
 
         Inventory tempInv = new Inventory(source.getPlayer(), source.getPlayer().equipment);
-        loadInventory(source.registryAccess(), tempInv, kit);
+        loadInventory(source.holderLookups(), tempInv, kit);
         /*
             After executing a command, the current screen will be closed (the chat hud).
             And if you open a new screen in a command, that new screen will be closed
@@ -250,20 +250,13 @@ class PreviewScreen extends AbstractContainerScreen<InventoryMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xff404040, false);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
-
-        this.extractTooltip(graphics, mouseX, mouseY);
-    }
-
-    @Override
     protected void extractMenuBackground(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY_LOCATION, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, INVENTORY_LOCATION, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
     }
 
     @Override

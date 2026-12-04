@@ -175,8 +175,8 @@ public abstract class RenderDistanceScanTask extends SimpleTask {
 
     protected boolean hasAnyBlockCloserThan(Entity cameraEntity, ChunkPos chunkPos, double distanceSq) {
         Vec3 cameraPos = cameraEntity.getEyePosition(0);
-        double closestX = Mth.clamp(cameraPos.x, chunkPos.x() << 4, (chunkPos.x() + 1) << 4);
-        double closestZ = Mth.clamp(cameraPos.z, chunkPos.z() << 4, (chunkPos.z() + 1) << 4);
+        double closestX = Math.clamp(cameraPos.x, chunkPos.x() << 4, (chunkPos.x() + 1) << 4);
+        double closestZ = Math.clamp(cameraPos.z, chunkPos.z() << 4, (chunkPos.z() + 1) << 4);
         double closestDistanceSq = Mth.square(cameraPos.x - closestX) + Mth.square(cameraPos.z - closestZ);
         return closestDistanceSq < distanceSq;
     }

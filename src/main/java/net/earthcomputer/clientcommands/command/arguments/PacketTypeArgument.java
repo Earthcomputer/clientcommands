@@ -13,7 +13,7 @@ import net.earthcomputer.clientcommands.c2c.C2CPacketHandler;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.PacketDecoder;
 import net.minecraft.network.PacketEncoder;
 import net.minecraft.network.ProtocolInfo;
@@ -63,7 +63,7 @@ public class PacketTypeArgument implements ArgumentType<Identifier> {
         if (types == null) {
             return builder.buildFuture();
         }
-        return SharedSuggestionProvider.suggestResource(Streams.concat(types.clientbound.stream(), types.serverbound.stream(), types.c2cbound.stream()), builder);
+        return SuggestionContext.suggestResource(Streams.concat(types.clientbound.stream(), types.serverbound.stream(), types.c2cbound.stream()), builder);
     }
 
     @Override

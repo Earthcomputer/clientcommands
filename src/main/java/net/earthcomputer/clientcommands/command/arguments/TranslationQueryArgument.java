@@ -9,7 +9,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 
 import java.util.Arrays;
@@ -101,7 +101,7 @@ public class TranslationQueryArgument implements ArgumentType<TranslationQueryAr
             int start = reader.getCursor();
             suggestor = suggestions -> {
                 SuggestionsBuilder builder = suggestions.createOffset(start);
-                SharedSuggestionProvider.suggest(new String[]{"from", "to"}, builder);
+                SuggestionContext.suggest(new String[]{"from", "to"}, builder);
                 suggestions.add(builder);
             };
             String option = reader.readUnquotedString();
@@ -117,7 +117,7 @@ public class TranslationQueryArgument implements ArgumentType<TranslationQueryAr
             if (suggest) {
                 suggestor = suggestions -> {
                     SuggestionsBuilder builder = suggestions.createOffset(start);
-                    SharedSuggestionProvider.suggest(LANGUAGES, builder);
+                    SuggestionContext.suggest(LANGUAGES, builder);
                     suggestions.add(builder);
                 };
             }

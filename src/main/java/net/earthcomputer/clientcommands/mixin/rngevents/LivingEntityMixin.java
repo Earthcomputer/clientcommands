@@ -78,7 +78,7 @@ public abstract class LivingEntityMixin extends Entity {
             boolean emptySlotClickWithEmpty = newItem.isEmpty() && oldItem.isEmpty();
             if (!emptySlotClickWithEmpty && !ItemStack.isSameItemSameComponents(oldItem, newItem) && !firstTick) {
                 Equippable equippable = newItem.get(DataComponents.EQUIPPABLE);
-                if (equippable != null && slot == equippable.slot()) {
+                if (equippable != null && slot == equippable.slot() && equippable.equipSound().isPresent()) {
                     PlayerRandCracker.onEquipItem();
                 }
             }
@@ -119,7 +119,7 @@ public abstract class LivingEntityMixin extends Entity {
                         for (BlockPos offsetPos : BlockPos.betweenClosed(pos.offset(-radius, -1, -radius), pos.offset(radius, -1, radius))) {
                             if (offsetPos.closerToCenterThan(position(), radius)) {
                                 BlockState offsetState = level().getBlockState(offsetPos);
-                                if (offsetState == FrostedIceBlock.meltsInto() && level().isUnobstructed(frostedIce, offsetPos, CollisionContext.empty())) {
+                                if (offsetState == ((FrostedIceBlock) Blocks.FROSTED_ICE).meltsInto() && level().isUnobstructed(frostedIce, offsetPos, CollisionContext.empty())) {
                                     if (level().isEmptyBlock(offsetPos.above())) {
                                         PlayerRandCracker.resetCracker(PlayerRandCracker.RNGCallType.FROST_WALKER);
                                     }

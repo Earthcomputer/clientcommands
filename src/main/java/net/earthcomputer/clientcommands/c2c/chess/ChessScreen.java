@@ -13,6 +13,7 @@ import net.earthcomputer.clientcommands.interfaces.ISafeZoneScreen;
 import net.earthcomputer.clientcommands.render.ColoredTriangleRenderState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
@@ -23,7 +24,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.Holder;
@@ -276,8 +276,11 @@ public final class ChessScreen extends Screen implements ISafeZoneScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float a = graphics.deltaTracker().getGameTimeDeltaPartialTick(false);
 
         ChessGame displayingGame = selectedMove + 1 == game.moveList.size() ? game : game.previousGameStates.get(selectedMove + 1);
 
@@ -285,7 +288,7 @@ public final class ChessScreen extends Screen implements ISafeZoneScreen {
         int startY = (this.height - BOARD_SIZE) / 2;
 
         graphics.text(this.font, this.title, startX, startY - BOARD_EDGE_PADDING - font.lineHeight, 0xff_ffffff);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BOARD_TEXTURE, startX, startY, 0, 0, BOARD_SIZE, BOARD_SIZE, BOARD_SIZE, BOARD_SIZE);
+        graphics.blit(GuiPipeline.TEXTURED, BOARD_TEXTURE, startX, startY, 0, 0, BOARD_SIZE, BOARD_SIZE, BOARD_SIZE, BOARD_SIZE);
 
         for (int i = 0; i < 8; i++) {
             char rank = game.yourColor == ChessColor.WHITE ? (char) ('8' - i) : (char) ('1' + i);
@@ -336,9 +339,9 @@ public final class ChessScreen extends Screen implements ISafeZoneScreen {
                 if (selectedSquare != null && selectedSquare.x == x && selectedSquare.y == y) {
                     graphics.fill(squareStartX, squareStartY, squareStartX + SQUARE_SIZE, squareStartY + SQUARE_SIZE, SELECTED_HIGHLIGHT_COLOR);
                 } else if (regularMoveSquares.contains(new Vector2i(x, y))) {
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, SQUARE_HIGHLIGHT_TEXTURE, textureStartX, textureStartY, 0, 0, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE);
+                    graphics.blit(GuiPipeline.TEXTURED, SQUARE_HIGHLIGHT_TEXTURE, textureStartX, textureStartY, 0, 0, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE);
                 } else if (captureMoveSquares.contains(new Vector2i(x, y))) {
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, CAPTURE_HIGHLIGHT_TEXTURE, textureStartX, textureStartY, 0, 0, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE);
+                    graphics.blit(GuiPipeline.TEXTURED, CAPTURE_HIGHLIGHT_TEXTURE, textureStartX, textureStartY, 0, 0, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE);
                 } else if (squareHighlights.containsKey(new Vector2i(x, y))) {
                     graphics.fill(squareStartX, squareStartY, squareStartX + SQUARE_SIZE, squareStartY + SQUARE_SIZE, squareHighlights.get(new Vector2i(x, y)));
                 } else if (lastMove != null && ((lastMove.from().x == x && lastMove.from().y == y) || (lastMove.to().x == x && lastMove.to().y == y))) {
@@ -359,10 +362,10 @@ public final class ChessScreen extends Screen implements ISafeZoneScreen {
 
                 if (renderPiece && piece != null) {
                     if (isCheck && piece.type() == ChessPieceType.KING && piece.color() == displayingGame.colorToMove) {
-                        graphics.blit(RenderPipelines.GUI_TEXTURED, CHECK_TEXTURE, textureStartX, textureStartY, 0, 0, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE);
+                        graphics.blit(GuiPipeline.TEXTURED, CHECK_TEXTURE, textureStartX, textureStartY, 0, 0, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE);
                     }
 
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, piece.texture, textureStartX, textureStartY, piece.u, piece.v, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE);
+                    graphics.blit(GuiPipeline.TEXTURED, piece.texture, textureStartX, textureStartY, piece.u, piece.v, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE);
                 }
             }
         }
@@ -380,7 +383,7 @@ public final class ChessScreen extends Screen implements ISafeZoneScreen {
                     Vector2i fromPos = squareToStartScreenPos(animatingMove.from().x, animatingMove.from().y).add(PADDING, PADDING);
                     Vector2i toPos = squareToStartScreenPos(animatingMove.to().x, animatingMove.to().y).add(PADDING, PADDING);
                     Vector2i pos = interpolateMove(fromPos, toPos, (moveAnimationTicks + a) / MOVE_ANIMATION_LENGTH);
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, piece.texture, pos.x, pos.y, piece.u, piece.v, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE);
+                    graphics.blit(GuiPipeline.TEXTURED, piece.texture, pos.x, pos.y, piece.u, piece.v, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE);
                 }
             }
 
@@ -399,7 +402,7 @@ public final class ChessScreen extends Screen implements ISafeZoneScreen {
                 Vector2i fromPos = squareToStartScreenPos(rookFromX, animatingMove.from().y).add(PADDING, PADDING);
                 Vector2i toPos = squareToStartScreenPos(rookToX, animatingMove.to().y).add(PADDING, PADDING);
                 Vector2i pos = interpolateMove(fromPos, toPos, (moveAnimationTicks + a) / MOVE_ANIMATION_LENGTH);
-                graphics.blit(RenderPipelines.GUI_TEXTURED, piece.texture, pos.x, pos.y, piece.u, piece.v, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE);
+                graphics.blit(GuiPipeline.TEXTURED, piece.texture, pos.x, pos.y, piece.u, piece.v, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE);
             }
         }
 
@@ -408,7 +411,7 @@ public final class ChessScreen extends Screen implements ISafeZoneScreen {
             if (piece != null) {
                 int textureStartX = mouseX - PIECE_SIZE / 2;
                 int textureStartY = mouseY - PIECE_SIZE / 2;
-                graphics.blit(RenderPipelines.GUI_TEXTURED, piece.texture, textureStartX, textureStartY, piece.u, piece.v, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE);
+                graphics.blit(GuiPipeline.TEXTURED, piece.texture, textureStartX, textureStartY, piece.u, piece.v, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE);
             }
         }
 
@@ -441,7 +444,7 @@ public final class ChessScreen extends Screen implements ISafeZoneScreen {
             for (int x = 0; x < 2; x++) {
                 for (int y = 0; y < 2; y++) {
                     ChessPiece promotionPiece = promotionPieces[x + y * 2];
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, promotionPiece.texture, guiOriginX + x * SQUARE_SIZE + PADDING, guiOriginY + y * SQUARE_SIZE + PADDING, promotionPiece.u, promotionPiece.v, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE);
+                    graphics.blit(GuiPipeline.TEXTURED, promotionPiece.texture, guiOriginX + x * SQUARE_SIZE + PADDING, guiOriginY + y * SQUARE_SIZE + PADDING, promotionPiece.u, promotionPiece.v, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE, PIECE_SIZE);
                 }
             }
         }
@@ -471,7 +474,7 @@ public final class ChessScreen extends Screen implements ISafeZoneScreen {
             }
 
             if (pendingPromotionMove != null && event.button() == InputConstants.MOUSE_BUTTON_LEFT && event.x() >= guiOriginX && event.y() >= guiOriginY && event.x() < guiOriginX + 2 * SQUARE_SIZE && event.y() < guiOriginY + 2 * SQUARE_SIZE) {
-                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 int x = ((int) event.x() - guiOriginX) / SQUARE_SIZE;
                 int y = ((int) event.y() - guiOriginY) / SQUARE_SIZE;
                 doMove(new ChessMove(pendingPromotionMove.from(), pendingPromotionMove.to(), PROMOTION_MOVE_TYPES[x + y * 2]), true);
@@ -725,7 +728,7 @@ public final class ChessScreen extends Screen implements ISafeZoneScreen {
     }
 
     private static void extractTriangle(GuiGraphicsExtractor graphics, int x0, int y0, int x1, int y1, int x2, int y2, int color) {
-        graphics.guiRenderState.addGuiElement(new ColoredTriangleRenderState(RenderPipelines.GUI, TextureSetup.noTexture(), new Matrix3x2f(graphics.pose()), x0, y0, x1, y1, x2, y2, color, graphics.scissorStack.peek()));
+        graphics.guiRenderState.addGuiElement(new ColoredTriangleRenderState(GuiPipeline.DEFAULT, TextureSetup.noTexture(), new Matrix3x2f(graphics.pose()), x0, y0, x1, y1, x2, y2, color, graphics.scissorStack.peek()));
     }
 
     private static Vector2i interpolateMove(Vector2i from, Vector2i to, float t) {
@@ -742,7 +745,7 @@ public final class ChessScreen extends Screen implements ISafeZoneScreen {
             static final float ONE_MINUS_P_POW_C_MINUS_ONE = (float) Math.pow(1 - P, C - 1);
         }
 
-        t = Mth.clamp(t, 0, 1);
+        t = Math.clamp(t, 0, 1);
 
         if (t <= Constants.P) {
             return (float) Math.pow(t, Constants.C) / Constants.P_POW_C_MINUS_ONE;
@@ -844,15 +847,15 @@ public final class ChessScreen extends Screen implements ISafeZoneScreen {
             }
 
             @Override
-            public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+            public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
                 whiteMove.setX(getContentX());
                 whiteMove.setY(getContentY());
-                whiteMove.extractRenderState(graphics, mouseX, mouseY, a);
+                whiteMove.extractRenderState(graphics);
 
                 if (blackMove != null) {
                     blackMove.setX(getContentX() + getContentWidth() / 2);
                     blackMove.setY(getContentY());
-                    blackMove.extractRenderState(graphics, mouseX, mouseY, a);
+                    blackMove.extractRenderState(graphics);
                 }
             }
 
@@ -875,7 +878,7 @@ public final class ChessScreen extends Screen implements ISafeZoneScreen {
             }
 
             @Override
-            protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+            protected void extractContents(GuiGraphicsExtractor graphics) {
                 extractDefaultLabel(graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
                 if (selectedMove == moveNumber) {
                     graphics.horizontalLine(getX(), getRight() - 1, getY(), CommonColors.WHITE);

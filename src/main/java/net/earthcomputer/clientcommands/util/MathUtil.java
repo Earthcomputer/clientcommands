@@ -46,9 +46,9 @@ public class MathUtil {
 
     public static Vec3 getClosestPoint(AABB aabb, Vec3 pos) {
         // Since the faces are axis aligned, it's a simple clamp operation
-        return new Vec3(Mth.clamp(pos.x, aabb.minX, aabb.maxX),
-            Mth.clamp(pos.y, aabb.minY, aabb.maxY),
-            Mth.clamp(pos.z, aabb.minZ, aabb.maxZ));
+        return new Vec3(Math.clamp(pos.x, aabb.minX, aabb.maxX),
+            Math.clamp(pos.y, aabb.minY, aabb.maxY),
+            Math.clamp(pos.z, aabb.minZ, aabb.maxZ));
     }
 
     public static Vec3 getClosestVisiblePoint(Level level, BlockPos targetPos, Vec3 sourcePos, Entity excludingEntity) {

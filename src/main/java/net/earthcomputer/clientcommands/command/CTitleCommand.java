@@ -3,7 +3,6 @@ package net.earthcomputer.clientcommands.command;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.network.chat.Component;
 
 import static com.mojang.brigadier.arguments.IntegerArgumentType.*;
@@ -13,20 +12,20 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class CTitleCommand {
 
-    public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher, CommandBuildContext context) {
+    public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
         dispatcher.register(literal("ctitle")
             .then(literal("clear")
                 .executes(ctx -> executeClear(ctx.getSource())))
             .then(literal("reset")
                 .executes(ctx -> executeReset(ctx.getSource())))
             .then(literal("title")
-                .then(argument("title", component(context))
+                .then(argument("title", component())
                     .executes(ctx -> executeTitle(ctx.getSource(), getComponent(ctx, "title")))))
             .then(literal("subtitle")
-                .then(argument("title", component(context))
+                .then(argument("title", component())
                     .executes(ctx -> executeSubtitle(ctx.getSource(), getComponent(ctx, "title")))))
             .then(literal("actionbar")
-                .then(argument("title", component(context))
+                .then(argument("title", component())
                     .executes(ctx -> executeActionBar(ctx.getSource(), getComponent(ctx, "title")))))
             .then(literal("times")
                 .then(argument("fadeIn", integer(0))

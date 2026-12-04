@@ -13,7 +13,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.earthcomputer.clientcommands.Configs;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.gui.components.CommandSuggestions;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -195,8 +195,8 @@ public class ExpressionArgument implements ArgumentType<ExpressionArgument.Expre
             int cursor = reader.getCursor();
             suggestor = builder -> {
                 SuggestionsBuilder newBuilder = builder.createOffset(cursor);
-                SharedSuggestionProvider.suggest(ConstantExpression.CONSTANTS.keySet(), newBuilder);
-                SharedSuggestionProvider.suggest(FunctionExpression.FUNCTIONS.keySet(), newBuilder);
+                SuggestionContext.suggest(ConstantExpression.CONSTANTS.keySet(), newBuilder);
+                SuggestionContext.suggest(FunctionExpression.FUNCTIONS.keySet(), newBuilder);
                 builder.add(newBuilder);
             };
 

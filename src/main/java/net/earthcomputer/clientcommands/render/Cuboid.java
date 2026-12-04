@@ -3,8 +3,6 @@ package net.earthcomputer.clientcommands.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -42,11 +40,12 @@ public class Cuboid extends Shape {
 
     private record RenderState(Vec3 start, Vec3 size, int color) implements Shape.RenderState {
         @Override
-        public void render(LevelRenderContext context, RenderType renderType) {
-            RenderQueue.submitCustomGeometry(context.submitNodeCollector(), context.poseStack(), renderType, this::draw);
+        public Vec3 center() {
+            return this.start.add(this.size.scale(0.5));
         }
 
-        private void draw(PoseStack.Pose pose, VertexConsumer vertexConsumer) {
+        @Override
+        public void draw(PoseStack.Pose pose, VertexConsumer vertexConsumer) {
             Line.drawLine(pose, vertexConsumer, this.start, this.start.add(this.size.x(), 0, 0), color);
             Line.drawLine(pose, vertexConsumer, this.start, this.start.add(0, this.size.y(), 0), color);
             Line.drawLine(pose, vertexConsumer, this.start, this.start.add(0, 0, this.size.z()), color);

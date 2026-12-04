@@ -6,6 +6,8 @@ import java.io.PrintWriter;
 import java.util.List;
 import java.util.stream.Collectors;
 
+// When these tests fail, view the diff and consider the impact on RNG manipulation features.
+// To make them pass again, delete the regression test file, run the test again and it will regenerate.
 public final class EntityRandomCallHierarchyTest {
     // TODO: regression test for enchantment value effects actually using the random
 

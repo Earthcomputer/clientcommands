@@ -139,7 +139,7 @@ public abstract class PlayerMixin extends LivingEntity {
             angle = Mth.PI;
         }
 
-        return blocksAttacksComponent.resolveBlockedDamage(source, damage, angle);
+        return blocksAttacksComponent.resolveBlockedDamage(source, damage, angle).orElse(0.0F);
     }
 
     @Unique

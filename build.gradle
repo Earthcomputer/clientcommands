@@ -10,6 +10,10 @@ plugins {
 	id 'checkstyle'
 }
 
+// Old server gametests need a version of ViaFabricPlus that supports the current Minecraft version, which usually isn't
+// out yet when updating. Set this to false until it is, and also disable the jobs in .github/workflows/old_server_gametest.yml.
+def oldServerGametestsEnabled = false
+
 base {
 	archivesName = project.archives_base_name
 }
@@ -17,18 +21,27 @@ base {
 repositories {
 	maven {
 		url = 'https://maven.seedfinding.com'
+		content {
+			includeGroup 'com.seedfinding'
+		}
 	}
 	maven {
 		url = 'https://maven.latticg.com'
+		content {
+			includeGroup 'com.seedfinding'
+		}
 	}
 	maven {
 		url = 'https://maven.xpple.dev/maven2'
+		content {
+			includeGroup 'dev.xpple'
+		}
 	}
 	maven {
 		url = "https://pkgs.dev.azure.com/djtheredstoner/DevAuth/_packaging/public/maven/v1"
-	}
-	maven {
-		url = "https://maven.parchmentmc.org"
+		content {
+			includeGroup 'me.djtheredstoner'
+		}
 	}
 	maven {
 		url = 'https://repo.viaversion.com'
@@ -64,26 +77,32 @@ sourceSets {
 		resources.srcDirs = ['src/main/resources']
 	}
 	codeGen
-	// Client gametests that are run against vanilla servers of older versions. These are separate from the regular
-	// gametests so that ViaFabricPlus is only installed for these tests.
-	oldServerGametest {
-		compileClasspath += main.output + client.output
-		runtimeClasspath += main.output + client.output
+	if (oldServerGametestsEnabled) {
+		// Client gametests that are run against vanilla servers of older versions. These are separate from the regular
+		// gametests so that ViaFabricPlus is only installed for these tests.
+		oldServerGametest {
+			compileClasspath += main.output + client.output
+			runtimeClasspath += main.output + client.output
+		}
 	}
 }
 
 configurations {
 	includedLibrary
 	clientImplementation.extendsFrom includedLibrary
-	oldServerGametestCompileClasspath.extendsFrom clientCompileClasspath
-	oldServerGametestRuntimeClasspath.extendsFrom clientRuntimeClasspath
-	oldServerTestMatrixRuntimeOnly
+	if (oldServerGametestsEnabled) {
+		oldServerGametestCompileClasspath.extendsFrom clientCompileClasspath
+		oldServerGametestRuntimeClasspath.extendsFrom clientRuntimeClasspath
+		oldServerTestMatrixRuntimeOnly
+	}
 }
 
-loom {
-	mods {
-		'clientcommands-old-server-test' {
-			sourceSet sourceSets.oldServerGametest
+if (oldServerGametestsEnabled) {
+	loom {
+		mods {
+			'clientcommands-old-server-test' {
+				sourceSet sourceSets.oldServerGametest
+			}
 		}
 	}
 }
@@ -97,20 +116,22 @@ fabricApi {
 	}
 }
 
-loom.runs {
-	oldServerClientGameTest {
-		inherit clientGameTest
-		sourceSet = sourceSets.oldServerGametest.name
-		runDirectory = file('build/run/oldServerClientGameTest')
-		systemProperties.put('fabric.client.gametest.testModResourcesPath', file('src/oldServerGametest/resources').absolutePath)
-		// downloaded server jars are kept outside the build directory so that they survive a clean
-		systemProperties.put('clientcommands.oldServerTest.cacheDir', new File(gradle.gradleUserHomeDir, 'caches/clientcommands-old-servers').absolutePath)
-		if (project.hasProperty('oldServerVersions')) {
-			// e.g. -PoldServerVersions=1.8.9,1.12.2 to only test against those versions
-			systemProperties.put('clientcommands.oldServerTest.versions', project.property('oldServerVersions').toString())
+if (oldServerGametestsEnabled) {
+	loom.runs {
+		oldServerClientGameTest {
+			inherit clientGameTest
+			sourceSet = sourceSets.oldServerGametest.name
+			runDirectory = file('build/run/oldServerClientGameTest')
+			systemProperties.put('fabric.client.gametest.testModResourcesPath', file('src/oldServerGametest/resources').absolutePath)
+			// downloaded server jars are kept outside the build directory so that they survive a clean
+			systemProperties.put('clientcommands.oldServerTest.cacheDir', new File(gradle.gradleUserHomeDir, 'caches/clientcommands-old-servers').absolutePath)
+			if (project.hasProperty('oldServerVersions')) {
+				// e.g. -PoldServerVersions=1.8.9,1.12.2 to only test against those versions
+				systemProperties.put('clientcommands.oldServerTest.versions', project.property('oldServerVersions').toString())
+			}
+			// the player name needs to be known, and the servers run in offline mode anyway
+			systemProperties.put('devauth.enabled', 'false')
 		}
-		// the player name needs to be known, and the servers run in offline mode anyway
-		systemProperties.put('devauth.enabled', 'false')
 	}
 }
 
@@ -146,21 +167,23 @@ dependencies {
 
 	codeGenImplementation sourceSets.client.output
 
-	// ViaFabricPlus bundles its dependencies, and its transitive dependencies would otherwise change the versions of
-	// Fabric Loader and Fabric API
-	oldServerGametestRuntimeOnly("com.viaversion:viafabricplus:${project.viafabricplus_version}") {
-		transitive = false
-	}
-	oldServerGametestCompileOnly("com.viaversion:viafabricplus-api:${project.viafabricplus_version}") {
-		transitive = false
-	}
-	oldServerGametestCompileOnly("com.viaversion:viaversion-api:${project.viaversion_version}") {
-		transitive = false
-	}
-	oldServerGametestImplementation "net.fabricmc:mapping-io:${project.mapping_io_version}"
-	// ViaVersion is otherwise only available nested inside ViaFabricPlus, which only works when the game is running
-	oldServerTestMatrixRuntimeOnly("com.viaversion:viaversion-api:${project.viaversion_version}") {
-		transitive = false
+	if (oldServerGametestsEnabled) {
+		// ViaFabricPlus bundles its dependencies, and its transitive dependencies would otherwise change the versions of
+		// Fabric Loader and Fabric API
+		oldServerGametestRuntimeOnly("com.viaversion:viafabricplus:${project.viafabricplus_version}") {
+			transitive = false
+		}
+		oldServerGametestCompileOnly("com.viaversion:viafabricplus-api:${project.viafabricplus_version}") {
+			transitive = false
+		}
+		oldServerGametestCompileOnly("com.viaversion:viaversion-api:${project.viaversion_version}") {
+			transitive = false
+		}
+		oldServerGametestImplementation "net.fabricmc:mapping-io:${project.mapping_io_version}"
+		// ViaVersion is otherwise only available nested inside ViaFabricPlus, which only works when the game is running
+		oldServerTestMatrixRuntimeOnly("com.viaversion:viaversion-api:${project.viaversion_version}") {
+			transitive = false
+		}
 	}
 
 	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
@@ -189,21 +212,23 @@ jar {
 	manifest.attributes 'Main-Class': 'net.earthcomputer.clientcommands.DoubleClickMain'
 }
 
-tasks.register('deleteOldServerGameTestRunDir', Delete) {
-	delete loom.runs.oldServerClientGameTest.runDirectory
-}
+if (oldServerGametestsEnabled) {
+	tasks.register('deleteOldServerGameTestRunDir', Delete) {
+		delete loom.runs.oldServerClientGameTest.runDirectory
+	}
 
-tasks.named('runOldServerClientGameTest') {
-	dependsOn deleteOldServerGameTestRunDir
-}
+	tasks.named('runOldServerClientGameTest') {
+		dependsOn deleteOldServerGameTestRunDir
+	}
 
-// writes the GitHub Actions matrix that splits the old server gametests between parallel jobs
-tasks.register('writeOldServerTestMatrix', JavaExec) {
-	classpath = sourceSets.oldServerGametest.runtimeClasspath + configurations.oldServerTestMatrixRuntimeOnly
-	mainClass = 'net.earthcomputer.clientcommands.oldservergametest.WriteTestMatrix'
-	args file('build/old_server_test_matrix.json').absolutePath
-	if (project.hasProperty('oldServerVersions')) {
-		systemProperty('clientcommands.oldServerTest.versions', project.property('oldServerVersions').toString())
+	// writes the GitHub Actions matrix that splits the old server gametests between parallel jobs
+	tasks.register('writeOldServerTestMatrix', JavaExec) {
+		classpath = sourceSets.oldServerGametest.runtimeClasspath + configurations.oldServerTestMatrixRuntimeOnly
+		mainClass = 'net.earthcomputer.clientcommands.oldservergametest.WriteTestMatrix'
+		args file('build/old_server_test_matrix.json').absolutePath
+		if (project.hasProperty('oldServerVersions')) {
+			systemProperty('clientcommands.oldServerTest.versions', project.property('oldServerVersions').toString())
+		}
 	}
 }
 

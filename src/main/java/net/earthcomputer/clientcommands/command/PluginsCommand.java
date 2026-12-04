@@ -44,7 +44,7 @@ public class PluginsCommand {
     }
 
     private static int getPluginsFromDispatcher(FabricClientCommandSource source) {
-        String plugins = source.getClient().getConnection().getCommands().getRoot().getChildren().stream()
+        String plugins = source.getClient().getConnection().commandSuggestions().dispatcher.getRoot().getChildren().stream()
             .map(CommandNode::getName)
             .filter(name -> name.contains(":"))
             .map(name -> name.substring(0, name.indexOf(":")))

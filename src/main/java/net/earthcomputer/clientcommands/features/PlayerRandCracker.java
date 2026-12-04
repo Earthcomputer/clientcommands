@@ -225,7 +225,19 @@ public class PlayerRandCracker {
         int protocolVersion = MultiVersionCompat.INSTANCE.getProtocolVersion();
 
         // random calls for the consume sounds
-        int randomCalls = protocolVersion >= MultiVersionCompat.V1_21_2 ? 4 : 3;
+        int randomCalls;
+        if (protocolVersion >= MultiVersionCompat.V26_4) {
+            if (consumable.sound().isEmpty()) {
+                randomCalls = 0;
+            } else {
+                randomCalls = consumable.animation() == ItemUseAnimation.DRINK ? 1 : 3;
+            }
+        } else if (protocolVersion >= MultiVersionCompat.V1_21_2) {
+            randomCalls = 4;
+        } else {
+            randomCalls = 3;
+        }
+
         if (consumable.hasConsumeParticles()) {
             // random calls for the particles
             int particleRandomCalls = protocolVersion >= MultiVersionCompat.V1_21_11 ? 4 : 3;
@@ -233,7 +245,11 @@ public class PlayerRandCracker {
         }
         if (particleCount == 16 && protocolVersion >= MultiVersionCompat.V1_21_2 && stack.has(DataComponents.FOOD)) {
             // random calls for the eating sound and burp sound once the food has been eaten
-            randomCalls += 3;
+            if (protocolVersion >= MultiVersionCompat.V26_4 && consumable.sound().isEmpty()) {
+                randomCalls += 1;
+            } else {
+                randomCalls += 3;
+            }
         }
         return randomCalls;
     }

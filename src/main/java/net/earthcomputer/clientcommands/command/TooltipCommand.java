@@ -2,7 +2,6 @@ package net.earthcomputer.clientcommands.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -18,12 +17,12 @@ public class TooltipCommand {
 
     private static final Flag<Boolean> FLAG_ADVANCED = Flag.ofFlag("advanced").build();
 
-    public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher, CommandBuildContext context) {
+    public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
         var ctooltip = dispatcher.register(literal("ctooltip")
             .then(literal("held")
                 .executes(ctx -> showTooltip(ctx.getSource(), ctx.getSource().getPlayer().getMainHandItem(), "held")))
             .then(literal("stack")
-                .then(argument("stack", itemStack(context))
+                .then(argument("stack", itemStack())
                     .executes(ctx -> showTooltip(ctx.getSource(), getItemStackArgument(ctx, "stack").createItemStack(1), "stack")))));
         FLAG_ADVANCED.addToCommand(dispatcher, ctooltip, ctx -> true);
     }

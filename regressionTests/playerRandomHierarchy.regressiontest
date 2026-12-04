@@ -91,11 +91,11 @@ net/minecraft/world/entity/LivingEntity.knockback (DDDLnet/minecraft/world/damag
 net/minecraft/world/entity/LivingEntity.knockback (DDDLnet/minecraft/world/damagesource/DamageSource;FZ)V <- net/minecraft/world/entity/Entity.random
 net/minecraft/world/entity/LivingEntity.knockback (DDDLnet/minecraft/world/damagesource/DamageSource;FZ)V <- net/minecraft/world/entity/Entity.random
 net/minecraft/world/entity/LivingEntity.knockback (DDDLnet/minecraft/world/damagesource/DamageSource;FZ)V <- net/minecraft/world/entity/Entity.random
+net/minecraft/world/entity/LivingEntity.onEquipItem (Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)V <- net/minecraft/world/entity/LivingEntity.lambda$onEquipItem$0 <- net/minecraft/world/entity/Entity.random
 net/minecraft/world/entity/LivingEntity.handleEntityEvent (B)V <- net/minecraft/world/entity/LivingEntity.makeDrownParticles <- net/minecraft/world/entity/Entity.random
 net/minecraft/world/entity/LivingEntity.makePoofParticles ()V <- net/minecraft/world/entity/Entity.random
 net/minecraft/world/entity/LivingEntity.makePoofParticles ()V <- net/minecraft/world/entity/Entity.random
 net/minecraft/world/entity/LivingEntity.makePoofParticles ()V <- net/minecraft/world/entity/Entity.random
-net/minecraft/world/entity/LivingEntity.onEquipItem (Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)V <- net/minecraft/world/entity/Entity.random
 net/minecraft/world/entity/LivingEntity.pushEntities ()V <- net/minecraft/world/entity/Entity.random
 net/minecraft/world/entity/LivingEntity.breakItem (Lnet/minecraft/world/item/ItemStack;)V <- net/minecraft/world/entity/LivingEntity.spawnItemParticles <- net/minecraft/world/entity/Entity.random
 net/minecraft/world/item/component/Consumable.emitParticlesAndSounds (Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;I)V <- net/minecraft/world/entity/LivingEntity.spawnItemParticles <- net/minecraft/world/entity/Entity.random

@@ -7,14 +7,17 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import dev.xpple.clientarguments.ClientArguments;
 import net.earthcomputer.clientcommands.util.MultiVersionCompat;
 import net.minecraft.advancements.predicates.MinMaxBounds;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.CommandBox;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -37,8 +40,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiPredicate;
-import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 public class ItemAndEnchantmentsPredicateArgument implements ArgumentType<ItemAndEnchantmentsPredicateArgument.ItemAndEnchantmentsPredicate> {
 
@@ -47,17 +50,15 @@ public class ItemAndEnchantmentsPredicateArgument implements ArgumentType<ItemAn
     private static final SimpleCommandExceptionType INCOMPATIBLE_ENCHANTMENT_EXCEPTION = new SimpleCommandExceptionType(Component.translatable("commands.cenchant.incompatible"));
     private static final DynamicCommandExceptionType ID_INVALID_EXCEPTION = new DynamicCommandExceptionType(id -> Component.translatable("argument.item.id.invalid", id));
 
-    private final HolderLookup<Enchantment> enchantmentLookup;
     private Predicate<Item> itemPredicate = item -> true;
     private BiPredicate<Item, Holder<Enchantment>> enchantmentPredicate = (item, ench) -> true;
     private boolean constrainMaxLevel = false;
 
-    private ItemAndEnchantmentsPredicateArgument(HolderLookup.Provider holderLookupProvider) {
-        this.enchantmentLookup = holderLookupProvider.lookupOrThrow(Registries.ENCHANTMENT);
+    private ItemAndEnchantmentsPredicateArgument() {
     }
 
-    public static ItemAndEnchantmentsPredicateArgument itemAndEnchantmentsPredicate(HolderLookup.Provider holderLookupProvider) {
-        return new ItemAndEnchantmentsPredicateArgument(holderLookupProvider);
+    public static ItemAndEnchantmentsPredicateArgument itemAndEnchantmentsPredicate() {
+        return new ItemAndEnchantmentsPredicateArgument();
     }
 
     public ItemAndEnchantmentsPredicateArgument withItemPredicate(Predicate<Item> predicate) {
@@ -81,7 +82,12 @@ public class ItemAndEnchantmentsPredicateArgument implements ArgumentType<ItemAn
 
     @Override
     public ItemAndEnchantmentsPredicate parse(StringReader reader) throws CommandSyntaxException {
-        Parser parser = new Parser(reader);
+        return parse(reader, CommandBox.grabParseContext());
+    }
+
+    @Override
+    public <S> ItemAndEnchantmentsPredicate parse(StringReader reader, S source) throws CommandSyntaxException {
+        Parser parser = new Parser(reader, ClientArguments.toParseContext(source).holderGetters().lookupOrThrow(Registries.ENCHANTMENT));
         parser.parse();
 
         Predicate<List<EnchantmentInstance>> predicate = enchantments -> {
@@ -130,19 +136,19 @@ public class ItemAndEnchantmentsPredicateArgument implements ArgumentType<ItemAn
         return new ItemAndEnchantmentsPredicate(parser.item, predicate, parser.with.size());
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
         StringReader reader = new StringReader(builder.getInput());
         reader.setCursor(builder.getStart());
 
-        Parser parser = new Parser(reader);
+        Parser parser = new Parser(reader, ClientArguments.toSuggestionContext(context.getSource()).holderGetters().lookupOrThrow(Registries.ENCHANTMENT));
         try {
             parser.parse();
+            if (parser.suggestor != null) {
+                return parser.suggestor.getSuggestions((CommandContext<SuggestionContext>) ClientArguments.toSuggestionContext(context), builder);
+            }
         } catch (CommandSyntaxException ignore) {
-        }
-
-        if (parser.suggestor != null) {
-            parser.suggestor.accept(builder);
         }
 
         return builder.buildFuture();
@@ -168,8 +174,9 @@ public class ItemAndEnchantmentsPredicateArgument implements ArgumentType<ItemAn
 
     private class Parser {
         private final StringReader reader;
+        private final HolderGetter<Enchantment> enchantmentGetter;
         @Nullable
-        private Consumer<SuggestionsBuilder> suggestor;
+        private SuggestionProvider<SuggestionContext> suggestor;
 
         private Item item;
         private final List<EnchantmentInstancePredicate> with = new ArrayList<>();
@@ -178,8 +185,9 @@ public class ItemAndEnchantmentsPredicateArgument implements ArgumentType<ItemAn
         private boolean exact = false;
         private boolean ordered = false;
 
-        public Parser(StringReader reader) {
+        public Parser(StringReader reader, HolderGetter<Enchantment> enchantmentGetter) {
             this.reader = reader;
+            this.enchantmentGetter = enchantmentGetter;
         }
 
         public void parse() throws CommandSyntaxException {
@@ -273,50 +281,54 @@ public class ItemAndEnchantmentsPredicateArgument implements ArgumentType<ItemAn
         }
 
         private Holder<Enchantment> parseEnchantment(boolean suggest, Option option, ItemStack stack) throws CommandSyntaxException {
-            List<Holder.Reference<Enchantment>> allowedEnchantments = new ArrayList<>();
-            enchantmentLookup.listElements().forEach(ench -> {
-                boolean skip = (!ench.value().canEnchant(stack) && stack.getItem() != Items.BOOK) || !enchantmentPredicate.test(stack.getItem(), ench);
-                if (skip) {
-                    return;
-                }
-                if (option == Option.WITH) {
-                    for (EnchantmentInstancePredicate ench2 : with) {
-                        if (!Enchantment.areCompatible(ench, ench2.enchantment)) {
-                            return;
-                        }
-                    }
-                    for (EnchantmentInstancePredicate ench2 : without) {
-                        if (ench2.enchantment == ench && ench2.level.isAny()) {
-                            return;
-                        }
-                    }
-                } else {
-                    for (EnchantmentInstancePredicate ench2 : with) {
-                        if (ench2.enchantment == ench && ench2.level.isAny()) {
-                            return;
-                        }
-                    }
-                    for (EnchantmentInstancePredicate ench2 : without) {
-                        if (ench2.enchantment == ench && ench2.level.isAny()) {
-                            return;
-                        }
-                    }
-                }
-                allowedEnchantments.add(ench);
-            });
-
             int start = reader.getCursor();
             if (suggest) {
-                suggestor = suggestions -> {
+                suggestor = (context, suggestions) -> {
+                    Stream<Identifier> ids = context.getSource().holderLookups()
+                        .lookupOrThrow(Registries.ENCHANTMENT)
+                        .listElements()
+                        .filter(ench -> {
+                            boolean skip = (!ench.value().canEnchant(stack) && stack.getItem() != Items.BOOK) || !enchantmentPredicate.test(stack.getItem(), ench);
+                            if (skip) {
+                                return false;
+                            }
+                            if (option == Option.WITH) {
+                                for (EnchantmentInstancePredicate ench2 : with) {
+                                    if (!Enchantment.areCompatible(ench, ench2.enchantment)) {
+                                        return false;
+                                    }
+                                }
+                                for (EnchantmentInstancePredicate ench2 : without) {
+                                    if (ench2.enchantment == ench && ench2.level.isAny()) {
+                                        return false;
+                                    }
+                                }
+                            } else {
+                                for (EnchantmentInstancePredicate ench2 : with) {
+                                    if (ench2.enchantment == ench && ench2.level.isAny()) {
+                                        return false;
+                                    }
+                                }
+                                for (EnchantmentInstancePredicate ench2 : without) {
+                                    if (ench2.enchantment == ench && ench2.level.isAny()) {
+                                        return false;
+                                    }
+                                }
+                            }
+
+                            return true;
+                        })
+                        .map(ench -> ench.key().identifier());
                     SuggestionsBuilder builder = suggestions.createOffset(start);
-                    SharedSuggestionProvider.suggestResource(allowedEnchantments.stream().map(ench -> ench.key().identifier()), builder);
+                    SuggestionContext.suggestResource(ids, builder);
                     suggestions.add(builder);
+                    return suggestions.buildFuture();
                 };
             }
 
             Identifier identifier = Identifier.read(reader);
             ResourceKey<Enchantment> enchantmentKey = ResourceKey.create(Registries.ENCHANTMENT, identifier);
-            Holder<Enchantment> enchantment = enchantmentLookup.get(enchantmentKey).orElseThrow(() -> {
+            Holder<Enchantment> enchantment = enchantmentGetter.get(enchantmentKey).orElseThrow(() -> {
                 reader.setCursor(start);
                 return ResourceArgument.ERROR_UNKNOWN_RESOURCE.createWithContext(reader, identifier, Registries.ENCHANTMENT.identifier());
             });
@@ -375,7 +387,7 @@ public class ItemAndEnchantmentsPredicateArgument implements ArgumentType<ItemAn
             int start = reader.getCursor();
 
             if (suggest) {
-                suggestor = suggestions -> {
+                suggestor = (_, suggestions) -> {
                     SuggestionsBuilder builder = suggestions.createOffset(start);
                     for (int allowed : allowedLevels) {
                         if (allowed == -1) {
@@ -386,6 +398,7 @@ public class ItemAndEnchantmentsPredicateArgument implements ArgumentType<ItemAn
                         }
                     }
                     suggestions.add(builder);
+                    return suggestions.buildFuture();
                 };
             }
 
@@ -431,16 +444,17 @@ public class ItemAndEnchantmentsPredicateArgument implements ArgumentType<ItemAn
                 }
             }
             int start = reader.getCursor();
-            suggestor = suggestions -> {
+            suggestor = (_, suggestions) -> {
                 SuggestionsBuilder builder = suggestions.createOffset(start);
-                SharedSuggestionProvider.suggestResource(allowed, builder);
+                SuggestionContext.suggestResource(allowed, builder);
                 suggestions.add(builder);
+                return suggestions.buildFuture();
             };
         }
 
         private void suggestOption() {
             int start = reader.getCursor();
-            suggestor = suggestions -> {
+            suggestor = (_, suggestions) -> {
                 SuggestionsBuilder builder = suggestions.createOffset(start);
                 List<String> validOptions = new ArrayList<>(4);
                 if (!exact && !ordered) {
@@ -452,8 +466,9 @@ public class ItemAndEnchantmentsPredicateArgument implements ArgumentType<ItemAn
                 if (!ordered && MultiVersionCompat.INSTANCE.getProtocolVersion() < MultiVersionCompat.V1_21) {
                     validOptions.add("ordered");
                 }
-                SharedSuggestionProvider.suggest(validOptions, builder);
+                SuggestionContext.suggest(validOptions, builder);
                 suggestions.add(builder);
+                return suggestions.buildFuture();
             };
         }
     }

@@ -125,7 +125,7 @@ public class Relogger {
         loginToDedicatedServer(serverData);
     }
 
-    public static void onDisconnectScreenRender(Screen screen, GuiGraphicsExtractor graphics, int mouseX, int mouseY, float tickProgress) {
+    public static void onDisconnectScreenRender(Screen screen, GuiGraphicsExtractor graphics) {
         Button button = null;
         for (GuiEventListener child : screen.children()) {
             if (child instanceof Button buttonChild) {

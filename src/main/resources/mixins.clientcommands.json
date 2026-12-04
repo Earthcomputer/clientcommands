@@ -12,7 +12,7 @@
     "commands.fish.FishingRodItemMixin",
     "commands.flag.ArgumentCommandNodeAccessor",
     "commands.generic.ChatScreenMixin",
-    "commands.generic.ClientSuggestionsProviderMixin",
+    "commands.generic.ClientSuggestionContextMixin",
     "commands.glow.ArmorStandRendererMixin",
     "commands.glow.ClientLevelMixin",
     "commands.glow.EntityMixin",
@@ -70,7 +70,7 @@
   "client": [
     "c2c.ChatListenerMixin",
     "c2c.ClientPacketListenerMixin",
-    "commands.alias.ClientSuggestionProviderMixin",
+    "commands.alias.ClientSuggestionContextMixin",
     "commands.enchant.MultiPlayerGameModeMixin",
     "commands.findblock.ClientLevelMixin",
     "commands.fps.FramerateLimitTrackerMixin",

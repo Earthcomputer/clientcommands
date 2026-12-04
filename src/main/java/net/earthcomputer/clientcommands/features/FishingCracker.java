@@ -695,7 +695,7 @@ public class FishingCracker {
             CombinedMedianEM.run();
             // an ambiguous catch can make the estimate jump a long way, so only move part of the way towards it
             int change = (int) Math.round(CombinedMedianEM.mu) - magicMillisecondsCorrection;
-            magicMillisecondsCorrection += Mth.clamp(change, -MAX_MAGIC_MILLISECONDS_CORRECTION_CHANGE, MAX_MAGIC_MILLISECONDS_CORRECTION_CHANGE);
+            magicMillisecondsCorrection += Math.clamp(change, -MAX_MAGIC_MILLISECONDS_CORRECTION_CHANGE, MAX_MAGIC_MILLISECONDS_CORRECTION_CHANGE);
         }
     }
 
@@ -1135,7 +1135,7 @@ public class FishingCracker {
             float ySin = legacySin(-yRot * 0.017453292F - (float) Math.PI);
             float xCos = -legacyCos(-xRot * 0.017453292F);
             float xSin = legacySin(-xRot * 0.017453292F);
-            Vec3 newMovement = new Vec3(-ySin, Mth.clamp(-(xSin / xCos), -5.0F, 5.0F), -yCos);
+            Vec3 newMovement = new Vec3(-ySin, Math.clamp(-(xSin / xCos), -5.0F, 5.0F), -yCos);
             // the length was calculated as a float before 1.14
             double dist = protocolVersion >= MultiVersionCompat.V1_14 ? newMovement.length() : (float) newMovement.length();
             double[] multipliers = new double[3];
