@@ -5,6 +5,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.logging.LogUtils;
 import net.earthcomputer.clientcommands.ClientCommands;
@@ -24,6 +25,8 @@ import org.slf4j.Logger;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
@@ -44,6 +47,10 @@ public class ClientCommandFunctions {
 
     private static final DynamicCommandExceptionType NO_SUCH_FUNCTION_EXCEPTION = new DynamicCommandExceptionType(id -> Component.translatable("arguments.function.unknown", id));
     private static final DynamicCommandExceptionType COMMAND_LIMIT_REACHED_EXCEPTION = new DynamicCommandExceptionType(limit -> Component.translatable("commands.cfunction.limitReached", limit));
+
+    private static final int MAX_FUNCTION_BYTES = 4 * 1024 * 1024;
+    private static final DynamicCommandExceptionType FUNCTION_TOO_LARGE_EXCEPTION = new DynamicCommandExceptionType(function -> Component.translatable("commands.cfunction.tooLarge", function, MAX_FUNCTION_BYTES));
+    private static final Dynamic3CommandExceptionType PARSE_EXCEPTION = new Dynamic3CommandExceptionType((function, line, reason) -> Component.translatable("commands.cfunction.parseError", function, line, reason));
 
     @Nullable
     public static Path getLocalStartupFunction() {
@@ -217,8 +224,15 @@ public class ClientCommandFunctions {
             }
 
             var entries = ImmutableList.<Entry>builder();
-            try (Stream<String> lines = Files.lines(path)) {
+            try (var input = Files.newInputStream(path)) {
+                byte[] bytes = input.readNBytes(MAX_FUNCTION_BYTES + 1);
+                if (bytes.length > MAX_FUNCTION_BYTES) {
+                    throw FUNCTION_TOO_LARGE_EXCEPTION.create(function);
+                }
+                var lines = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString().lines();
+                int lineNumber = 0;
                 for (String line : (Iterable<String>) lines::iterator) {
+                    lineNumber++;
                     line = line.trim();
                     if (line.isEmpty() || line.startsWith("#")) {
                         continue;
@@ -229,7 +243,7 @@ public class ClientCommandFunctions {
                         var command = dispatcher.parse(line, source);
                         if (command.getReader().canRead()) {
                             //noinspection ConstantConditions
-                            throw Commands.getParseException(command);
+                            throw PARSE_EXCEPTION.create(function, lineNumber, Commands.getParseException(command).getMessage());
                         }
                         entries.add(new ParsedEntry(line, command));
                     }

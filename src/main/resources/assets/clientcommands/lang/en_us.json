@@ -175,7 +175,9 @@
 
   "commands.cfunction.limitReached": "Command limit (%s) reached",
   "commands.cfunction.noActiveDispatcher": "No active command dispatcher",
+  "commands.cfunction.parseError": "Error in function %s on line %s: %s",
   "commands.cfunction.success": "Ran %s commands from function %s",
+  "commands.cfunction.tooLarge": "Function %s exceeds the limit of %s bytes",
 
   "commands.cgamemode.listWithGameMode": "The following players are in game mode %s:",
   "commands.cgamemode.noneWithGameMode": "No players are in game mode %s",
