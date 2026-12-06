@@ -38,6 +38,7 @@ import net.minecraft.world.level.block.BrushableBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -125,6 +126,7 @@ public class PredictBrushablesCommand {
                     return;
                 }
                 lootSeed = decoratedPotBlockEntity.getLootTableSeed();
+                assert BuiltInLootTables.TRIAL_CHAMBERS_CORRIDOR_POT.equals(decoratedPotBlockEntity.getLootTable());
                 lootTableSupplier = MCLootTables.TRIAL_CHAMBERS_CORRIDOR_POT;
             } else {
                 return;
@@ -168,8 +170,7 @@ public class PredictBrushablesCommand {
             if (!super.canScanChunkSection(cameraEntity, pos)) {
                 return false;
             }
-            return hasBlockState(pos, s -> s.getBlock() instanceof BrushableBlock)
-                || hasBlockState(pos, s -> s.is(Blocks.DECORATED_POT));
+            return hasBlockState(pos, s -> s.getBlock() instanceof BrushableBlock || s.is(Blocks.DECORATED_POT));
         }
 
         @Override
