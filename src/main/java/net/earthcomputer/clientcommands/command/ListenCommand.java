@@ -23,6 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.protocol.BundlePacket;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -284,6 +285,10 @@ public class ListenCommand {
     }
 
     public static void onPacket(Packet<?> packet, PacketFlow side) {
+        if (packet instanceof BundlePacket<?> bundlePacket) {
+            bundlePacket.subPackets().forEach(p -> onPacket(p, side));
+            return;
+        }
         if (!packets.contains(packet.type().id())) {
             return;
         }
