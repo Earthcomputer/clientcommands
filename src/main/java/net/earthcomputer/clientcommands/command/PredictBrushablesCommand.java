@@ -7,7 +7,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.seedfinding.mcfeature.loot.LootContext;
 import com.seedfinding.mcfeature.loot.LootTable;
 import com.seedfinding.mcfeature.loot.MCLootTables;
-import com.seedfinding.mcfeature.loot.item.ItemStack;
 import net.earthcomputer.clientcommands.task.RenderDistanceScanTask;
 import net.earthcomputer.clientcommands.task.TaskManager;
 import net.earthcomputer.clientcommands.util.CComponentUtil;
@@ -28,6 +27,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.SuspiciousStewEffects;
@@ -39,6 +39,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import org.jetbrains.annotations.VisibleForTesting;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -69,6 +71,72 @@ public class PredictBrushablesCommand {
         return Command.SINGLE_SUCCESS;
     }
 
+    @VisibleForTesting
+    public static @Nullable LootTablePrediction predictLootTable(ClientLevel level, BlockPos pos) {
+        BlockState blockState = level.getBlockState(pos);
+        // best effort, may be inaccurate
+        Supplier<LootTable> lootTableSupplier;
+        long lootSeed;
+
+        if (blockState.is(Blocks.SUSPICIOUS_SAND)) {
+            Holder<Biome> biome = level.getBiome(pos);
+            if (biome.is(Biomes.DESERT)) {
+                // either desert well or desert pyramid, check for water
+                boolean hasWater = Stream.of(pos.atY(pos.getY() + 1), pos.atY(pos.getY() + 2))
+                    .map(level::getBlockState)
+                    .anyMatch(s -> s.is(Blocks.WATER));
+                lootTableSupplier = hasWater ? MCLootTables.DESERT_WELL_ARCHAEOLOGY : MCLootTables.DESERT_PYRAMID_ARCHAEOLOGY;
+                lootSeed = pos.asLong();
+            } else if (biome.is(BiomeTags.HAS_OCEAN_RUIN_WARM)) {
+                lootTableSupplier = MCLootTables.OCEAN_RUIN_WARM_ARCHAEOLOGY;
+                RandomSource randomSource = RandomSource.create(Mth.getSeed(pos));
+                lootSeed = randomSource.nextLong();
+            } else {
+                return null;
+            }
+        } else if (blockState.is(Blocks.SUSPICIOUS_GRAVEL)) {
+            Holder<Biome> biome = level.getBiome(pos);
+            if (biome.is(BiomeTags.HAS_OCEAN_RUIN_COLD)) {
+                lootTableSupplier = MCLootTables.OCEAN_RUIN_COLD_ARCHAEOLOGY;
+                RandomSource randomSource = RandomSource.create(Mth.getSeed(pos));
+                lootSeed = randomSource.nextLong();
+            } else if (biome.is(BiomeTags.HAS_TRAIL_RUINS)) {
+                // TODO: check for rare or common loot
+                // Common loot is generated in TRAIL_RUINS_HOUSES_ARCHAEOLOGY,
+                // TRAIL_RUINS_ROADS_ARCHAEOLOGY and TRAIL_RUINS_TOWER_TOP_ARCHAEOLOGY
+                // Rare is generated in TRAIL_RUINS_HOUSES_ARCHAEOLOGY
+                // Ignored for now
+                return null;
+            } else {
+                return null;
+            }
+        } else if (blockState.is(Blocks.DECORATED_POT)) {
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            if (!(blockEntity instanceof DecoratedPotBlockEntity decoratedPotBlockEntity)) {
+                return null;
+            }
+            lootSeed = decoratedPotBlockEntity.getLootTableSeed();
+            assert BuiltInLootTables.TRIAL_CHAMBERS_CORRIDOR_POT.equals(decoratedPotBlockEntity.getLootTable());
+            lootTableSupplier = MCLootTables.TRIAL_CHAMBERS_CORRIDOR_POT;
+        } else {
+            return null;
+        }
+
+        return new LootTablePrediction(lootSeed, lootTableSupplier.get());
+    }
+
+    public record LootTablePrediction(long seed, LootTable lootTable) {
+    }
+
+    @VisibleForTesting
+    public static List<ItemStack> predictDrops(ClientLevel level, LocalPlayer player, LootTablePrediction prediction) {
+        LootContext context = new LootContext(prediction.seed(), SeedfindingUtil.getMCVersion())
+            .withLuck((int) player.getLuck());
+        return prediction.lootTable().generate(context).stream()
+            .map(item -> SeedfindingUtil.fromSeedfindingItem(item, level.registryAccess()))
+            .toList();
+    }
+
     private static final class PredictBrushablesTask extends RenderDistanceScanTask {
         private boolean found = false;
 
@@ -84,69 +152,21 @@ public class PredictBrushablesCommand {
             assert level != null;
             BlockState blockState = level.getBlockState(pos);
 
-            // best effort, may be inaccurate
-            Supplier<LootTable> lootTableSupplier;
-            long lootSeed;
-
-            if (blockState.is(Blocks.SUSPICIOUS_SAND)) {
-                Holder<Biome> biome = level.getBiome(pos);
-                if (biome.is(Biomes.DESERT)) {
-                    // either desert well or desert pyramid, check for water
-                    boolean hasWater = Stream.of(pos.atY(pos.getY() + 1), pos.atY(pos.getY() + 2))
-                        .map(level::getBlockState)
-                        .anyMatch(s -> s.is(Blocks.WATER));
-                    lootTableSupplier = hasWater ? MCLootTables.DESERT_WELL_ARCHAEOLOGY : MCLootTables.DESERT_PYRAMID_ARCHAEOLOGY;
-                    lootSeed = pos.asLong();
-                } else if (biome.is(BiomeTags.HAS_OCEAN_RUIN_WARM)) {
-                    lootTableSupplier = MCLootTables.OCEAN_RUIN_WARM_ARCHAEOLOGY;
-                    RandomSource randomSource = RandomSource.create(Mth.getSeed(pos));
-                    lootSeed = randomSource.nextLong();
-                } else {
-                    return;
-                }
-            } else if (blockState.is(Blocks.SUSPICIOUS_GRAVEL)) {
-                Holder<Biome> biome = level.getBiome(pos);
-                if (biome.is(BiomeTags.HAS_OCEAN_RUIN_COLD)) {
-                    lootTableSupplier = MCLootTables.OCEAN_RUIN_COLD_ARCHAEOLOGY;
-                    RandomSource randomSource = RandomSource.create(Mth.getSeed(pos));
-                    lootSeed = randomSource.nextLong();
-                } else if (biome.is(BiomeTags.HAS_TRAIL_RUINS)) {
-                    // TODO: check for rare or common loot
-                    // Common loot is generated in TRAIL_RUINS_HOUSES_ARCHAEOLOGY,
-                    // TRAIL_RUINS_ROADS_ARCHAEOLOGY and TRAIL_RUINS_TOWER_TOP_ARCHAEOLOGY
-                    // Rare is generated in TRAIL_RUINS_HOUSES_ARCHAEOLOGY
-                    // Ignored for now
-                    return;
-                } else {
-                    return;
-                }
-            } else if (blockState.is(Blocks.DECORATED_POT)) {
-                BlockEntity blockEntity = level.getBlockEntity(pos);
-                if (!(blockEntity instanceof DecoratedPotBlockEntity decoratedPotBlockEntity)) {
-                    return;
-                }
-                lootSeed = decoratedPotBlockEntity.getLootTableSeed();
-                assert BuiltInLootTables.TRIAL_CHAMBERS_CORRIDOR_POT.equals(decoratedPotBlockEntity.getLootTable());
-                lootTableSupplier = MCLootTables.TRIAL_CHAMBERS_CORRIDOR_POT;
-            } else {
+            LootTablePrediction prediction = predictLootTable(level, pos);
+            if (prediction == null) {
                 return;
             }
 
-            LootContext context = new LootContext(lootSeed, SeedfindingUtil.getMCVersion())
-                .withLuck((int) player.getLuck());
-
-            List<ItemStack> items = lootTableSupplier.get().generate(context);
-            for (ItemStack item : items) {
-                var mcItemStack = SeedfindingUtil.fromSeedfindingItem(item, level.registryAccess());
-                mcItemStack.set(DataComponents.LORE, getItemLore(mcItemStack));
-                ClientCommandHelper.sendFeedback(Component.translatable("commands.cpredictbrushables.foundBrushableBlock", blockState.getBlock().getName(), CComponentUtil.getLookCoordsTextComponent(pos), mcItemStack.getDisplayName(), CComponentUtil.getGlowButtonTextComponent(pos)));
+            for (ItemStack item : predictDrops(level, player, prediction)) {
+                item.set(DataComponents.LORE, getItemLore(item));
+                ClientCommandHelper.sendFeedback(Component.translatable("commands.cpredictbrushables.foundBrushableBlock", blockState.getBlock().getName(), CComponentUtil.getLookCoordsTextComponent(pos), item.getDisplayName(), CComponentUtil.getGlowButtonTextComponent(pos)));
             }
 
             found = true;
         }
 
         // use lore to display effects
-        private static ItemLore getItemLore(net.minecraft.world.item.ItemStack itemStack) {
+        private static ItemLore getItemLore(ItemStack itemStack) {
             SuspiciousStewEffects effects = itemStack.get(DataComponents.SUSPICIOUS_STEW_EFFECTS);
             if (effects == null) {
                 return ItemLore.EMPTY;
