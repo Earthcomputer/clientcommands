@@ -3,6 +3,7 @@
   "package": "net.earthcomputer.clientcommands.gametest.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "BrushableBlockEntityAccessor",
     "ChatComponentAccessor"
   ],
   "injectors": {
