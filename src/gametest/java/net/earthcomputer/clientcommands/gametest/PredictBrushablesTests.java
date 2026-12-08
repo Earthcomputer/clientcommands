@@ -61,11 +61,17 @@ final class PredictBrushablesTests {
             player.onUpdateAbilities();
             teleport(level, player, Vec3.atBottomCenterOf(pos.above(3)), 0, 90);
         });
+        // Flush batched block updates and wait for the teleport acknowledgment.
+        context.waitTick();
         singleplayer.getConnection().waitForClientboundPackets();
+        singleplayer.getConnection().waitForServerboundPackets();
         // After teleporting, the generic chunk wait may still check the previous view center.
         context.waitFor(_ -> singleplayer.getConnection().getClientLevel().getChunk(pos.getX() >> 4, pos.getZ() >> 4, ChunkStatus.FULL, false) != null,
             TestServerConnection.DEFAULT_CHUNK_LOAD_TIMEOUT);
         singleplayer.getConnection().waitForChunksDownload();
+        // Chunk loading may enqueue further block and block-entity updates.
+        context.waitTick();
+        singleplayer.getConnection().waitForClientboundPackets();
 
         boolean pot = context.computeOnClient(_ -> singleplayer.getConnection().getClientLevel().getBlockState(pos).is(Blocks.DECORATED_POT));
         var prediction = context.computeOnClient(_ ->
