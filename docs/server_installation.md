@@ -9,6 +9,7 @@ These commands are:
 - `/cglow entities` can search for entities hidden behind blocks.
 - `/cgetdata entity` can search for and get data (including coordinates) from entities hidden behind blocks.
 - `/cghostblock` has the side effect of enabling flight by walking on the created ghost blocks.
+- `/cpredictloot` can search for loot hidden behind other blocks.
 
 Other commands considered but not included in the list requiring the opt-in are:
 - `/cfinditem` only searches containers near the player by clicking on them, unless the player is opped.

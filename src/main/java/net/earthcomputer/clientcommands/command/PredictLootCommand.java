@@ -60,6 +60,7 @@ public class PredictLootCommand {
     }
 
     private static int predictLoot(CommandContext<FabricClientCommandSource> ctx) throws CommandSyntaxException {
+        ClientCommandHelper.requirePrivileges();
         boolean keepSearching = getFlag(ctx, FLAG_KEEP_SEARCHING);
         String taskName = TaskManager.addTask("cpredictloot", new PredictLootTask(keepSearching));
         if (keepSearching) {
