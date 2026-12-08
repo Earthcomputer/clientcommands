@@ -279,11 +279,8 @@
   "commands.cposteffect.reset.success": "已重置后期效果",
   "commands.cposteffect.unknownPostEffect": "未知的后期效果%s",
 
-  "commands.cpredictbrushables.foundBrushableBlock": "在%2$s找到%1$s，内含物品%3$s %4$s",
-  "commands.cpredictbrushables.notFound": "没有找到可刷的方块",
-  "commands.cpredictbrushables.starting": "正在搜索可刷的方块",
-  "commands.cpredictbrushables.starting.keepSearching": "正在反复搜索可刷的方块 [%s]",
-  "commands.cpredictbrushables.stewEffect": "%s（%s秒）",
+  "commands.cpredictloot.foundLoot": "在%2$s找到%1$s，内含物品%3$s %4$s",
+  "commands.cpredictloot.stewEffect": "%s（%s秒）",
 
   "commands.crelog.failed": "未能重新登录",
   "commands.crelog.retry": "将在%s秒后重试…",

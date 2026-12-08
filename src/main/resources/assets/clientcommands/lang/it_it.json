@@ -237,11 +237,8 @@
   "commands.cposteffect.reset.success": "Effetto post rimosso",
   "commands.cposteffect.unknownPostEffect": "Effetto post sconosciuto: %s",
 
-  "commands.cpredictbrushables.foundBrushableBlock": "Trovato %s in %s con oggetto %s %s",
-  "commands.cpredictbrushables.notFound": "Nessun blocco spazzolabile trovato",
-  "commands.cpredictbrushables.starting": "Ricerca blocchi spazzolabili",
-  "commands.cpredictbrushables.starting.keepSearching": "Ricerca continua blocchi spazzolabili [%s]",
-  "commands.cpredictbrushables.stewEffect": "%s (%s secondi)",
+  "commands.cpredictloot.foundLoot": "Trovato %s in %s con oggetto %s %s",
+  "commands.cpredictloot.stewEffect": "%s (%s secondi)",
 
   "commands.crelog.failed": "Relogin fallito",
 

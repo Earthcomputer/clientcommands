@@ -1,7 +1,7 @@
 package net.earthcomputer.clientcommands.gametest;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.earthcomputer.clientcommands.command.PredictBrushablesCommand;
+import net.earthcomputer.clientcommands.command.PredictLootCommand;
 import net.earthcomputer.clientcommands.gametest.mixin.BrushableBlockEntityAccessor;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -38,7 +38,7 @@ import java.util.Objects;
 import static net.earthcomputer.clientcommands.gametest.ClientCommandsClientGameTest.*;
 
 @SuppressWarnings("UnstableApiUsage")
-final class PredictBrushablesTests {
+final class PredictLootTests {
     private enum Kind {
         DESERT_PYRAMID(Blocks.SUSPICIOUS_SAND, BuiltInLootTables.DESERT_PYRAMID_ARCHAEOLOGY),
         WARM_OCEAN_RUIN(Blocks.SUSPICIOUS_SAND, BuiltInLootTables.OCEAN_RUIN_WARM_ARCHAEOLOGY),
@@ -83,7 +83,7 @@ final class PredictBrushablesTests {
     private static final int BREAK_TIMEOUT = 300;
 
     @TestCase(newWorld = true)
-    private static void testPredictBrushables(ClientGameTestContext context) {
+    private static void testPredictLoot(ClientGameTestContext context) {
         try (TestSingleplayerContext singleplayer = context.worldBuilder().adjustSettings(settings -> {
             var preset = settings.getSettings().worldgenLoadContext().lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL);
             settings.setWorldType(new WorldCreationUiState.WorldTypeEntry(preset));
@@ -167,12 +167,12 @@ final class PredictBrushablesTests {
         }
 
         var prediction = context.computeOnClient(_ ->
-            Objects.requireNonNull(PredictBrushablesCommand.predictLootTable(singleplayer.getConnection().getClientLevel(), pos), "No loot-table prediction at " + pos)
+            Objects.requireNonNull(PredictLootCommand.predictLootTable(singleplayer.getConnection().getClientLevel(), pos), "No loot-table prediction at " + pos)
         );
         assertEquals(actualSeed, prediction.seed(), () -> "Wrong loot seed at " + pos + ": expected " + actualSeed + ", got " + prediction.seed());
 
         List<ItemStack> predicted = context.computeOnClient(_ ->
-            PredictBrushablesCommand.predictDrops(singleplayer.getConnection().getClientLevel(), singleplayer.getConnection().getClientPlayer(), prediction)
+            PredictLootCommand.predictDrops(singleplayer.getConnection().getClientLevel(), singleplayer.getConnection().getClientPlayer(), prediction)
         );
         int button = kind.block == Blocks.DECORATED_POT ? InputConstants.MOUSE_BUTTON_LEFT : InputConstants.MOUSE_BUTTON_RIGHT;
         context.getInput().holdMouse(button);

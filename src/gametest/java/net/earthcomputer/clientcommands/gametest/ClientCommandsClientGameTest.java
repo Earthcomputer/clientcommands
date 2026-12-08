@@ -87,7 +87,7 @@ public class ClientCommandsClientGameTest implements FabricClientGameTest {
         EnchantmentCrackingTests.class,
         FindItemTests.class,
         PlayerRandResetTests.class,
-        PredictBrushablesTests.class
+        PredictLootTests.class
     );
 
     static void runTest(ClientGameTestContext context, TestSingleplayerContext singleplayerContext, Runnable testRunner) {

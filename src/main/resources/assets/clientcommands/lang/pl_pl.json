@@ -237,11 +237,8 @@
   "commands.cposteffect.reset.success": "Pomyślnie przywrócono efekt",
   "commands.cposteffect.unknownPostEffect": "Nieznany efekt %s",
 
-  "commands.cpredictbrushables.foundBrushableBlock": "Znaleziono %s na pozycji %s z przedmiotem %s %s",
-  "commands.cpredictbrushables.notFound": "Nie znaleziono żadnych bloków możliwych się do szczotkowania",
-  "commands.cpredictbrushables.starting": "Wyszukiwanie bloków możliwych do szczotkowania",
-  "commands.cpredictbrushables.starting.keepSearching": "Nieskończone szukanie bloków możliwych do szczotkowania [%s]",
-  "commands.cpredictbrushables.stewEffect": "%s (%s sekund)",
+  "commands.cpredictloot.foundLoot": "Znaleziono %s na pozycji %s z przedmiotem %s %s",
+  "commands.cpredictloot.stewEffect": "%s (%s sekund)",
 
   "commands.crelog.failed": "Nie udało się połączyć ponownie",
 

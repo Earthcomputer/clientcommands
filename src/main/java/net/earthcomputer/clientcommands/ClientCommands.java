@@ -182,7 +182,7 @@ public class ClientCommands implements ClientModInitializer {
         PluginsCommand.register(dispatcher);
         PosCommand.register(dispatcher);
         PostEffectCommand.register(dispatcher);
-        PredictBrushablesCommand.register(dispatcher);
+        PredictLootCommand.register(dispatcher);
         RelogCommand.register(dispatcher);
         RenderCommand.register(dispatcher);
         ReplyCommand.register(dispatcher);

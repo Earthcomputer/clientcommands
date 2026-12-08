@@ -50,22 +50,22 @@ import java.util.stream.Stream;
 import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
-public class PredictBrushablesCommand {
+public class PredictLootCommand {
     public static final Flag<Boolean> FLAG_KEEP_SEARCHING = Flag.ofFlag("keep-searching").build();
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        var cpredictbrushables = dispatcher.register(literal("cpredictbrushables")
-            .executes(PredictBrushablesCommand::predictBrushables));
-        FLAG_KEEP_SEARCHING.addToCommand(dispatcher, cpredictbrushables, ctx -> true);
+        var cpredictloot = dispatcher.register(literal("cpredictloot")
+            .executes(PredictLootCommand::predictLoot));
+        FLAG_KEEP_SEARCHING.addToCommand(dispatcher, cpredictloot, ctx -> true);
     }
 
-    private static int predictBrushables(CommandContext<FabricClientCommandSource> ctx) throws CommandSyntaxException {
+    private static int predictLoot(CommandContext<FabricClientCommandSource> ctx) throws CommandSyntaxException {
         boolean keepSearching = getFlag(ctx, FLAG_KEEP_SEARCHING);
-        String taskName = TaskManager.addTask("cpredictbrushables", new PredictBrushablesTask(keepSearching));
+        String taskName = TaskManager.addTask("cpredictloot", new PredictLootTask(keepSearching));
         if (keepSearching) {
-            sendFeedback(Component.translatable("commands.cpredictbrushables.starting.keepSearching", CComponentUtil.getCommandTextComponent("commands.client.cancel", "/ctask stop " + taskName)));
+            sendFeedback(Component.translatable("commands.cpredictloot.starting.keepSearching", CComponentUtil.getCommandTextComponent("commands.client.cancel", "/ctask stop " + taskName)));
         } else {
-            sendFeedback(Component.translatable("commands.cpredictbrushables.starting"));
+            sendFeedback(Component.translatable("commands.cpredictloot.starting"));
         }
 
         return Command.SINGLE_SUCCESS;
@@ -137,10 +137,10 @@ public class PredictBrushablesCommand {
             .toList();
     }
 
-    private static final class PredictBrushablesTask extends RenderDistanceScanTask {
+    private static final class PredictLootTask extends RenderDistanceScanTask {
         private boolean found = false;
 
-        PredictBrushablesTask(boolean keepSearching) {
+        PredictLootTask(boolean keepSearching) {
             super(keepSearching);
         }
 
@@ -159,7 +159,7 @@ public class PredictBrushablesCommand {
 
             for (ItemStack item : predictDrops(level, player, prediction)) {
                 item.set(DataComponents.LORE, getItemLore(item));
-                ClientCommandHelper.sendFeedback(Component.translatable("commands.cpredictbrushables.foundBrushableBlock", blockState.getBlock().getName(), CComponentUtil.getLookCoordsTextComponent(pos), item.getDisplayName(), CComponentUtil.getGlowButtonTextComponent(pos)));
+                ClientCommandHelper.sendFeedback(Component.translatable("commands.cpredictloot.foundLoot", blockState.getBlock().getName(), CComponentUtil.getLookCoordsTextComponent(pos), item.getDisplayName(), CComponentUtil.getGlowButtonTextComponent(pos)));
             }
 
             found = true;
@@ -175,7 +175,7 @@ public class PredictBrushablesCommand {
             for (SuspiciousStewEffects.Entry entry : effects.effects()) {
                 MobEffectInstance mobEffectInstance = entry.createEffectInstance();
                 MutableComponent description = PotionContents.getPotionDescription(mobEffectInstance.getEffect(), mobEffectInstance.getAmplifier());
-                Component line = Component.translatable("commands.cpredictbrushables.stewEffect", description, entry.duration() / SharedConstants.TICKS_PER_SECOND);
+                Component line = Component.translatable("commands.cpredictloot.stewEffect", description, entry.duration() / SharedConstants.TICKS_PER_SECOND);
                 components.add(line);
             }
             return new ItemLore(components);
@@ -197,7 +197,7 @@ public class PredictBrushablesCommand {
         public void onCompleted() {
             super.onCompleted();
             if (!found) {
-                sendError(Component.translatable("commands.cpredictbrushables.notFound"));
+                sendError(Component.translatable("commands.cpredictloot.notFound"));
             }
         }
     }

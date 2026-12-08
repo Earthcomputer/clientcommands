@@ -279,11 +279,11 @@
   "commands.cposteffect.reset.success": "Successfully reset post effect",
   "commands.cposteffect.unknownPostEffect": "Unknown post effect %s",
 
-  "commands.cpredictbrushables.foundBrushableBlock": "Found %s at %s with item %s %s",
-  "commands.cpredictbrushables.notFound": "No brushable blocks found",
-  "commands.cpredictbrushables.starting": "Searching for brushable blocks",
-  "commands.cpredictbrushables.starting.keepSearching": "Infinitely searching for brushable blocks [%s]",
-  "commands.cpredictbrushables.stewEffect": "%s (%s seconds)",
+  "commands.cpredictloot.foundLoot": "Found %s at %s with item %s %s",
+  "commands.cpredictloot.notFound": "No blocks with predictable loot found",
+  "commands.cpredictloot.starting": "Searching for blocks with predictable loot",
+  "commands.cpredictloot.starting.keepSearching": "Infinitely searching for blocks with predictable loot [%s]",
+  "commands.cpredictloot.stewEffect": "%s (%s seconds)",
 
   "commands.crelog.failed": "Failed to relog",
   "commands.crelog.retry": "Retrying in %s seconds...",
