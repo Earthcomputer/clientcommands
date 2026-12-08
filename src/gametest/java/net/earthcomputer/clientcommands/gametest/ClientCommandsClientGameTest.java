@@ -86,7 +86,8 @@ public class ClientCommandsClientGameTest implements FabricClientGameTest {
         CrackRngTests.class,
         EnchantmentCrackingTests.class,
         FindItemTests.class,
-        PlayerRandResetTests.class
+        PlayerRandResetTests.class,
+        PredictBrushablesTests.class
     );
 
     static void runTest(ClientGameTestContext context, TestSingleplayerContext singleplayerContext, Runnable testRunner) {
@@ -95,7 +96,10 @@ public class ClientCommandsClientGameTest implements FabricClientGameTest {
 
     static void runTest(ClientGameTestContext context, TestSingleplayerContext singleplayerContext, @Nullable String variant, Runnable testRunner) {
         commonSetup(context, singleplayerContext);
+        runTest(context, variant, testRunner);
+    }
 
+    static void runTest(ClientGameTestContext context, @Nullable String variant, Runnable testRunner) {
         boolean testFailed = false;
         try {
             testRunner.run();
@@ -467,6 +471,7 @@ public class ClientCommandsClientGameTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         context.runOnClient(client -> client.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0));
 
+        List<Runnable> testsWithOwnWorld = new ArrayList<>();
         try (TestSingleplayerContext singleplayerContext = context.worldBuilder().adjustSettings(settings -> {
             settings.setDifficulty(Difficulty.NORMAL);
             settings.getGameRules().set(GameRules.RANDOM_TICK_SPEED, 0, null);
@@ -523,18 +528,27 @@ public class ClientCommandsClientGameTest implements FabricClientGameTest {
                         throw new IllegalStateException("Illegal parameter type " + paramType + " in " + method);
                     }
                 }
-                try {
-                    method.setAccessible(true);
-                    method.invoke(null, args);
-                } catch (IllegalAccessException e) {
-                    throw new RuntimeException(e);
-                } catch (InvocationTargetException e) {
-                    throw sneakyThrow(e.getCause());
+                Runnable testRunner = () -> {
+                    try {
+                        method.setAccessible(true);
+                        method.invoke(null, args);
+                    } catch (IllegalAccessException e) {
+                        throw new RuntimeException(e);
+                    } catch (InvocationTargetException e) {
+                        throw sneakyThrow(e.getCause());
+                    }
+                };
+                if (method.getAnnotation(TestCase.class).newWorld()) {
+                    testsWithOwnWorld.add(testRunner);
+                } else {
+                    testRunner.run();
                 }
             }
 
             context.runOnClient(_ -> clearProtocolVersionOverride());
         }
+
+        testsWithOwnWorld.forEach(Runnable::run);
 
         if (!failedTests.isEmpty()) {
             throw new IllegalStateException("There were failing tests: " + failedTests);
@@ -563,5 +577,6 @@ public class ClientCommandsClientGameTest implements FabricClientGameTest {
     @Retention(RetentionPolicy.RUNTIME)
     @interface TestCase {
         boolean onlyMe() default false;
+        boolean newWorld() default false;
     }
 }
