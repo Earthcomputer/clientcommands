@@ -13,6 +13,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -34,6 +36,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static net.earthcomputer.clientcommands.gametest.ClientCommandsClientGameTest.*;
 
@@ -175,9 +178,18 @@ final class PredictLootTests {
             PredictLootCommand.predictDrops(singleplayer.getConnection().getClientLevel(), singleplayer.getConnection().getClientPlayer(), prediction)
         );
         int button = kind.block == Blocks.DECORATED_POT ? InputConstants.MOUSE_BUTTON_LEFT : InputConstants.MOUSE_BUTTON_RIGHT;
+        String beforeBreak = singleplayer.getServer().computeOnServer(_ -> describeSurroundings(singleplayer, pos));
+        // Snapshot the surroundings in the same tick the block disappears, to diagnose missing drops.
+        AtomicReference<String> atBreak = new AtomicReference<>();
         context.getInput().holdMouse(button);
         try {
-            singleplayer.getServer().waitFor(_ -> !singleplayer.getConnection().getServerLevel().getBlockState(pos).is(kind.block), BREAK_TIMEOUT);
+            singleplayer.getServer().waitFor(_ -> {
+                if (singleplayer.getConnection().getServerLevel().getBlockState(pos).is(kind.block)) {
+                    return false;
+                }
+                atBreak.set(describeSurroundings(singleplayer, pos));
+                return true;
+            }, BREAK_TIMEOUT);
         } finally {
             context.getInput().releaseMouse(button);
         }
@@ -192,6 +204,34 @@ final class PredictLootTests {
             }
             return items;
         });
-        assertTrue(ItemStack.listMatches(predicted, drops), () -> "Wrong loot at " + pos + ": predicted " + predicted + ", got " + drops);
+        if (!ItemStack.listMatches(predicted, drops)) {
+            String afterBreak = singleplayer.getServer().computeOnServer(_ -> describeSurroundings(singleplayer, pos));
+            throw new AssertionError("Wrong loot at " + pos + ": predicted " + predicted + ", got " + drops
+                + "\n  before break: " + beforeBreak
+                + "\n  at break: " + atBreak.get()
+                + "\n  after break: " + afterBreak);
+        }
+    }
+
+    private static String describeSurroundings(TestSingleplayerContext singleplayer, BlockPos pos) {
+        ServerLevel level = singleplayer.getConnection().getServerLevel();
+        ServerPlayer player = singleplayer.getConnection().getServerPlayer();
+        List<String> inventory = new ArrayList<>();
+        for (ItemStack stack : player.getInventory()) {
+            if (!stack.isEmpty()) {
+                inventory.add(stack.toString());
+            }
+        }
+        List<String> entities = level.getEntities((Entity) null, new AABB(pos).inflate(16), entity -> entity != player).stream()
+            .map(entity -> entity instanceof ItemEntity item
+                ? "item " + item.getItem() + " at " + item.position() + " age " + item.getAge()
+                : EntityType.getKey(entity.getType()) + " at " + entity.position())
+            .toList();
+        return "gameTime=" + level.getGameTime()
+            + ", block=" + level.getBlockState(pos)
+            + ", blockEntity=" + level.getBlockEntity(pos)
+            + ", player at " + player.position() + " (" + player.gameMode() + ")"
+            + ", inventory=" + inventory
+            + ", entities within 16=" + entities;
     }
 }
