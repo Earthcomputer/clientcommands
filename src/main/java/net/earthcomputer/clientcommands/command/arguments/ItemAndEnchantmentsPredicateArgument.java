@@ -145,10 +145,15 @@ public class ItemAndEnchantmentsPredicateArgument implements ArgumentType<ItemAn
         Parser parser = new Parser(reader, ClientArguments.toSuggestionContext(context.getSource()).holderGetters().lookupOrThrow(Registries.ENCHANTMENT));
         try {
             parser.parse();
-            if (parser.suggestor != null) {
-                return parser.suggestor.getSuggestions((CommandContext<SuggestionContext>) ClientArguments.toSuggestionContext(context), builder);
-            }
         } catch (CommandSyntaxException ignore) {
+        }
+
+        if (parser.suggestor != null) {
+            try {
+                return parser.suggestor.getSuggestions((CommandContext<SuggestionContext>) ClientArguments.toSuggestionContext(context), builder);
+            } catch (CommandSyntaxException e) {
+                return builder.buildFuture();
+            }
         }
 
         return builder.buildFuture();
