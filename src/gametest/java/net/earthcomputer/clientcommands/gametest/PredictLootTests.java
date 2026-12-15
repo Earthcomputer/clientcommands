@@ -18,6 +18,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -168,6 +169,11 @@ final class PredictLootTests {
             });
             throw new AssertionError("Timed out waiting for the client to target " + kind.block + " at " + pos + ": " + state, e);
         }
+
+        // A chunk's entities load asynchronously, separately from its blocks, and drops added before then stay invisible until
+        // they load. Pots break instantly, so wait for the chunk's entities to load and tick.
+        ChunkPos chunkPos = ChunkPos.containing(pos);
+        singleplayer.getServer().waitFor(_ -> singleplayer.getConnection().getServerLevel().areEntitiesActuallyLoadedAndTicking(chunkPos), CLIENT_READY_TIMEOUT);
 
         var prediction = context.computeOnClient(_ ->
             Objects.requireNonNull(PredictLootCommand.predictLootTable(singleplayer.getConnection().getClientLevel(), pos), "No loot-table prediction at " + pos)
