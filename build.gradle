@@ -12,7 +12,7 @@ plugins {
 
 // Old server gametests need a version of ViaFabricPlus that supports the current Minecraft version, which usually isn't
 // out yet when updating. Set this to false until it is, and also disable the jobs in .github/workflows/old_server_gametest.yml.
-def oldServerGametestsEnabled = false
+def oldServerGametestsEnabled = true
 
 base {
 	archivesName = project.archives_base_name

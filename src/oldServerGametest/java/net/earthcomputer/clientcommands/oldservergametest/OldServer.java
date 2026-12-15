@@ -107,6 +107,8 @@ final class OldServer implements AutoCloseable {
                 "spawn-protection=0",
                 // stop other players from joining the server and interfering with the tests
                 "max-players=1",
+                // newer versions enable the whitelist by default
+                "white-list=false",
                 ""
             ));
 

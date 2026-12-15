@@ -865,8 +865,11 @@ public class FishingCracker {
             if (this.loot.isDamageableItem()) {
                 this.loot.setDamageValue(0);
             }
-            // ViaFabricPlus keeps the original NBT of items from old servers, which includes the damage
+            // ViaVersion keeps the original NBT of items from old servers, which includes the damage
             this.loot.remove(DataComponents.CUSTOM_DATA);
+            // ViaVersion translates items from old servers with a tooltip display that differs from the default (it
+            // doesn't set splitLines), and the tooltip display of fishing loot can't vary anyway
+            this.loot.set(DataComponents.TOOLTIP_DISPLAY, this.loot.getPrototype().get(DataComponents.TOOLTIP_DISPLAY));
             this.experience = experience;
         }
 
