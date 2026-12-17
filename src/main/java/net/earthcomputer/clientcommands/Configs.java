@@ -204,7 +204,7 @@ public class Configs {
     @Config
     public static boolean disableFriendsOnlyChatRestriction = false;
 
-    @Config(setter = @Config.Setter("setCommandPrefix"))
+    @Config(setter = @Config.Setter("setCommandPrefix"), onChange = "onChangeCommandPrefix")
     private static String commandPrefix = "c";
     public static String getCommandPrefix() {
         return commandPrefix;
@@ -215,6 +215,8 @@ public class Configs {
         }
 
         Configs.commandPrefix = commandPrefix;
+    }
+    public static void onChangeCommandPrefix(String oldPrefix, String newPrefix) {
         ClientCommandHelper.sendRequiresRelog();
     }
 }
