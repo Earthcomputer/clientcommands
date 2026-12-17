@@ -99,6 +99,10 @@ public class ClientCommandHelper {
         Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(message);
     }
 
+    public static void sendRequiresRelog() {
+        sendFeedback(Component.translatable("commands.client.requiresRelog").withStyle(ChatFormatting.YELLOW));
+    }
+
     public static void sendRequiresRestart() {
         sendFeedback(Component.translatable("commands.client.requiresRestart").withStyle(ChatFormatting.YELLOW));
     }

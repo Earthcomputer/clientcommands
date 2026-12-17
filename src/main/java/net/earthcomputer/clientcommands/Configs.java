@@ -4,6 +4,7 @@ import com.google.common.base.Suppliers;
 import dev.xpple.betterconfig.api.BetterConfigAPI;
 import dev.xpple.betterconfig.api.Config;
 import dev.xpple.betterconfig.api.ModConfig;
+import net.earthcomputer.clientcommands.command.ClientCommandHelper;
 import net.earthcomputer.clientcommands.command.ReplyCommand;
 import net.earthcomputer.clientcommands.features.ChorusManipulation;
 import net.earthcomputer.clientcommands.features.EnchantmentCracker;
@@ -11,7 +12,6 @@ import net.earthcomputer.clientcommands.features.FishingCracker;
 import net.earthcomputer.clientcommands.features.PlayerRandCracker;
 import net.earthcomputer.clientcommands.features.ServerBrandManager;
 import net.earthcomputer.clientcommands.util.MultiVersionCompat;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 
@@ -213,9 +213,8 @@ public class Configs {
         if (commandPrefix.isEmpty()) {
             commandPrefix = "c";
         }
-        Configs.commandPrefix = commandPrefix;
 
-        // re-registers commands too
-        ClientCommands.refreshCommandCompletions();
+        Configs.commandPrefix = commandPrefix;
+        ClientCommandHelper.sendRequiresRelog();
     }
 }

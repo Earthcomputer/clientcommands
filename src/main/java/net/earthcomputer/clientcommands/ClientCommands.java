@@ -137,6 +137,11 @@ public class ClientCommands implements ClientModInitializer {
     public static void registerCommands(CommandDispatcher<FabricClientCommandSource> dispatcher, CommandBuildContext context) {
         Set<String> existingCommands = getCommands(dispatcher);
 
+        // alias the config command if the prefix has changed
+        if (!"c".equals(Configs.getCommandPrefix())) {
+            dispatcher.register(ClientCommandHelper.command("config").redirect(dispatcher.getRoot().getChild("cconfig")));
+        }
+
         AliasCommand.register(dispatcher);
         AreaStatsCommand.register(dispatcher);
         AuditMixinsCommand.register(dispatcher);
