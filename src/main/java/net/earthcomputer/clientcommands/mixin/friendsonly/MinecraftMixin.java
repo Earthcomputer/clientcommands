@@ -12,7 +12,7 @@ public class MinecraftMixin {
     @Inject(method = "allowChatOnlyWithFriend", at = @At("HEAD"), cancellable = true)
     private void disableFriendsOnlyChatRestriction(CallbackInfoReturnable<Boolean> cir) {
         if (Configs.disableFriendsOnlyChatRestriction) {
-            cir.setReturnValue(true);
+            cir.setReturnValue(false);
         }
     }
 }
