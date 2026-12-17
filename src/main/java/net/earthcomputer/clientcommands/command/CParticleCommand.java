@@ -14,12 +14,13 @@ import static com.mojang.brigadier.arguments.FloatArgumentType.*;
 import static com.mojang.brigadier.arguments.IntegerArgumentType.*;
 import static dev.xpple.clientarguments.arguments.CParticleArgument.*;
 import static dev.xpple.clientarguments.arguments.CVec3Argument.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class CParticleCommand {
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cparticle")
+        dispatcher.register(command("particle")
             .then(argument("name", particle())
                 .executes(ctx -> spawnParticle(ctx.getSource(), getParticle(ctx, "name"), ctx.getSource().getPlayer().position(), Vec3.ZERO, 1, 1, false))
                 .then(argument("pos", vec3())

@@ -35,7 +35,7 @@ public class GlowCommand {
     private static final Flag<Boolean> FLAG_KEEP_SEARCHING = Flag.ofFlag("keep-searching").build();
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        var cglow = dispatcher.register(literal("cglow")
+        var cglow = dispatcher.register(command("glow")
             .then(literal("entities")
                 .then(argument("targets", entities())
                     .executes(ctx -> glowEntities(ctx.getSource(), ctx.getArgument("targets", CEntitySelector.class), getFlag(ctx, FLAG_KEEP_SEARCHING) ? 0 : 30, 0xffffff))
@@ -100,7 +100,7 @@ public class GlowCommand {
 
             source.sendFeedback(Component.translatable("commands.cglow.entity.keepSearching.success")
                     .append(" ")
-                    .append(CComponentUtil.getCommandTextComponent("commands.client.cancel", "/ctask stop " + taskName)));
+                    .append(CComponentUtil.getCancelTaskTextComponent(taskName)));
 
             return Command.SINGLE_SUCCESS;
         } else {

@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 import static com.mojang.brigadier.arguments.IntegerArgumentType.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class HotbarCommand {
@@ -23,7 +24,7 @@ public class HotbarCommand {
     private static final SimpleCommandExceptionType NOT_CREATIVE_EXCEPTION = new SimpleCommandExceptionType(Component.translatable("commands.chotbar.notCreative"));
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("chotbar")
+        dispatcher.register(command("hotbar")
             .then(literal("save")
                 // Intentionally one-indexed to match keybindings and creative inventory display
                 .then(argument("index", integer(1, 9))

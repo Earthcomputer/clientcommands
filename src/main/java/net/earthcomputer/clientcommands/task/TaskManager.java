@@ -115,7 +115,7 @@ public class TaskManager {
             if (task.conflictsWith(otherTask.getValue())) {
                 throw CONFLICTING_TASK_EXCEPTION.create(
                     otherTask.getKey(),
-                    CComponentUtil.getCommandTextComponent("commands.client.cancel", "/ctask stop " + otherTask.getKey())
+                    CComponentUtil.getCancelTaskTextComponent(otherTask.getKey())
                 );
             }
         }

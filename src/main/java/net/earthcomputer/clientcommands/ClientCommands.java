@@ -44,7 +44,7 @@ public class ClientCommands implements ClientModInitializer {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Path CONFIG_DIR = FabricLoader.getInstance().getConfigDir().resolve("clientcommands");
     private static final Set<String> clientcommandsCommands = new HashSet<>();
-    private static final Set<String> COMMANDS_TO_NOT_SEND_TO_SERVER = Set.of("cwe", "cnote"); // could contain private information
+    private static final Set<String> COMMANDS_TO_NOT_SEND_TO_SERVER = Set.of("we", "note"); // could contain private information
 
     public static boolean scrambleWindowTitle = false;
 
@@ -118,11 +118,16 @@ public class ClientCommands implements ClientModInitializer {
         StringReader reader = new StringReader(command);
         reader.skipWhitespace();
         String theCommand = reader.readUnquotedString();
-        if (clientcommandsCommands.contains(theCommand) && !COMMANDS_TO_NOT_SEND_TO_SERVER.contains(theCommand)) {
+        if (clientcommandsCommands.contains(theCommand) && !isCommandNotToSendToServer(theCommand)) {
             if (ClientPlayNetworking.canSend(CommandExecutionCustomPayload.TYPE)) {
                 ClientPlayNetworking.send(new CommandExecutionCustomPayload(command));
             }
         }
+    }
+
+    private static boolean isCommandNotToSendToServer(String commandName) {
+        String prefix = Configs.getCommandPrefix();
+        return commandName.startsWith(prefix) && COMMANDS_TO_NOT_SEND_TO_SERVER.contains(commandName.substring(prefix.length()));
     }
 
     public static boolean isClientcommandsCommand(String commandName) {
@@ -207,6 +212,7 @@ public class ClientCommands implements ClientModInitializer {
         boolean registerChatCommand = calendar.get(Calendar.MONTH) == Calendar.APRIL && calendar.get(Calendar.DAY_OF_MONTH) == 1;
         registerChatCommand |= CHAT_COMMAND_USERS.contains(String.valueOf(Minecraft.getInstance().getUser().getProfileId()));
         registerChatCommand |= Boolean.getBoolean("clientcommands.debugChatCommand");
+        registerChatCommand &= "c".equals(Configs.getCommandPrefix());
         if (registerChatCommand) {
             ChatCommand.register(dispatcher);
         }

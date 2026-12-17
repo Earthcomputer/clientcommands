@@ -14,6 +14,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 
 import static dev.xpple.clientarguments.arguments.CBlockPosArgument.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.earthcomputer.clientcommands.command.arguments.ClientBlockPredicateArgument.*;
 import static net.earthcomputer.clientcommands.command.arguments.ListArgument.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
@@ -25,7 +26,7 @@ public class AreaStatsCommand {
     private static ChunkSource chunkSource;
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("careastats")
+        dispatcher.register(command("areastats")
                 .then(argument("pos1", blockPos())
                         .then(argument("pos2", blockPos())
                                 .then(argument("predicates", list(blockPredicate().disallowNbt(), 1))

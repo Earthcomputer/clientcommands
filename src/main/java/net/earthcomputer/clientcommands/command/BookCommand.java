@@ -28,6 +28,7 @@ import java.util.stream.IntStream;
 import static com.mojang.brigadier.arguments.IntegerArgumentType.*;
 import static com.mojang.brigadier.arguments.LongArgumentType.*;
 import static com.mojang.brigadier.arguments.StringArgumentType.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class BookCommand {
@@ -37,7 +38,7 @@ public class BookCommand {
     private static final int DEFAULT_LIMIT = 50;
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cbook")
+        dispatcher.register(command("book")
             .then(literal("sign")
                 .executes(ctx -> signBook(ctx.getSource(), ""))
                 .then(argument("title", greedyString())

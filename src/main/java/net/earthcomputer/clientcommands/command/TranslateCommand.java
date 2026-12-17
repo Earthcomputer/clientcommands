@@ -20,12 +20,13 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.earthcomputer.clientcommands.command.arguments.TranslationQueryArgument.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class TranslateCommand {
 
-    public static final String COMMAND_NAME = "ctranslate";
+    public static final String COMMAND_NAME = "translate";
 
     private static final SimpleCommandExceptionType UNKNOWN_ERROR_EXCEPTION = new SimpleCommandExceptionType(Component.translatable("commands.ctranslate.unknownError"));
 
@@ -36,7 +37,7 @@ public class TranslateCommand {
     private static final Duration DURATION = Duration.ofSeconds(5);
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal(COMMAND_NAME)
+        dispatcher.register(command(COMMAND_NAME)
                 .then(argument("query", translationQuery())
                         .executes(ctx -> translate(ctx.getSource(), getTranslationQuery(ctx, "query")))));
     }

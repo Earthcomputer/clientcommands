@@ -50,6 +50,8 @@ import java.util.Arrays;
 import java.util.Optional;
 import java.util.UUID;
 
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
+
 public class C2CPacketHandler implements C2CPacketListener {
     private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -211,7 +213,7 @@ public class C2CPacketHandler implements C2CPacketListener {
         }
         MutableComponent prefix = Component.empty();
         prefix.append(Component.literal("[").withStyle(ChatFormatting.DARK_GRAY));
-        prefix.append(Component.literal("/cwe").withStyle(ChatFormatting.AQUA));
+        prefix.append(Component.literal("/" + commandName("we")).withStyle(ChatFormatting.AQUA));
         prefix.append(Component.literal("]").withStyle(ChatFormatting.DARK_GRAY));
         prefix.append(Component.literal(" "));
         Component component = prefix.append(Component.translatable("c2cpacket.messageC2CPacket.incoming", sender, formattedComponent));
@@ -267,7 +269,7 @@ public class C2CPacketHandler implements C2CPacketListener {
         String moveNotation = activeGame.getAlgebraicNotation(packet.move());
         activeGame.makeMove(packet.move());
 
-        Component clickable = CComponentUtil.getCommandTextComponent("twoPlayerGame.clickToMakeYourMove", "/cchess open " + packet.sender());
+        Component clickable = CComponentUtil.getCommandTextComponent("twoPlayerGame.clickToMakeYourMove", "/" + commandName("chess") + " open " + packet.sender());
         ClientCommandHelper.sendFeedback(Component.translatable("chessGame.opponentMoved", activeGame.opponent.getProfile().name(), moveNotation, ComponentUtils.wrapInSquareBrackets(clickable)));
 
         Component endCondition = activeGame.detectEndCondition();

@@ -5,13 +5,14 @@ import com.mojang.brigadier.CommandDispatcher;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.network.chat.MutableComponent;
 
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.earthcomputer.clientcommands.command.arguments.ExtendedMarkdownArgument.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class NoteCommand {
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cnote")
+        dispatcher.register(command("note")
             .then(argument("message", extendedMarkdown())
                 .executes(ctx -> note(getExtendedMarkdown(ctx, "message")))));
     }

@@ -36,7 +36,7 @@ public class CEnchantCommand {
     private static final Flag<Boolean> FLAG_SIMULATE = Flag.ofFlag("simulate").build();
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        var cenchant = dispatcher.register(literal("cenchant")
+        var cenchant = dispatcher.register(command("enchant")
             .then(argument("itemAndEnchantmentsPredicate", itemAndEnchantmentsPredicate().withEnchantmentPredicate(CEnchantCommand::enchantmentPredicate).constrainMaxLevel())
                     .executes(ctx -> cenchant(ctx.getSource(), getItemAndEnchantmentsPredicate(ctx, "itemAndEnchantmentsPredicate")))));
         FLAG_SIMULATE.addToCommand(dispatcher, cenchant, ctx -> true);
@@ -66,7 +66,7 @@ public class CEnchantCommand {
             Component component = Component.translatable("commands.cenchant.uncracked")
                     .withStyle(ChatFormatting.RED)
                     .append(" ")
-                    .append(CComponentUtil.getCommandTextComponent("commands.client.crack", "/ccrackrng"));
+                    .append(CComponentUtil.getCommandTextComponent("commands.client.crack", "/" + commandName("crackrng")));
             source.sendFeedback(component);
             return Command.SINGLE_SUCCESS;
         }
@@ -88,7 +88,7 @@ public class CEnchantCommand {
                     if (Configs.playerCrackState != PlayerRandCracker.CrackState.CRACKED) {
                         MutableComponent help = Component.translatable("commands.cenchant.help.uncrackedPlayerSeed")
                             .append(" ")
-                            .append(CComponentUtil.getCommandTextComponent("commands.client.crack", "/ccrackrng"));
+                            .append(CComponentUtil.getCommandTextComponent("commands.client.crack", "/" + commandName("crackrng")));
                         sendHelp(help);
                     }
                 } else {
@@ -111,7 +111,7 @@ public class CEnchantCommand {
 
         source.sendFeedback(Component.translatable("commands.cenchant.success")
             .append(" ")
-            .append(CComponentUtil.getCommandTextComponent("commands.client.cancel", "/ctask stop " + taskName)));
+            .append(CComponentUtil.getCancelTaskTextComponent(taskName)));
 
         return Command.SINGLE_SUCCESS;
     }

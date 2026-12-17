@@ -6,12 +6,13 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.network.chat.Component;
 
 import static com.mojang.brigadier.arguments.DoubleArgumentType.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class GammaCommand {
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cgamma")
+        dispatcher.register(command("gamma")
             .then(argument("gamma", doubleArg())
                 .executes(ctx -> setGamma(ctx.getSource(), getDouble(ctx, "gamma")))));
     }

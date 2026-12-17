@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 
 import static com.mojang.brigadier.arguments.IntegerArgumentType.*;
 import static dev.xpple.clientarguments.arguments.CItemArgument.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class CGiveCommand {
@@ -25,7 +26,7 @@ public class CGiveCommand {
     private static final SimpleCommandExceptionType NO_SPACE_EXCEPTION = new SimpleCommandExceptionType(Component.translatable("commands.cgive.noSpace"));
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cgive")
+        dispatcher.register(command("give")
             .then(argument("item", itemStack())
             .executes(ctx -> give(ctx.getSource(), getItemStackArgument(ctx, "item"), 1))
                 .then(argument("count", integer(1))

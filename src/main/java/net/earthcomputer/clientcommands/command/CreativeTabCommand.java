@@ -43,6 +43,7 @@ import java.util.Set;
 import static com.mojang.brigadier.arguments.IntegerArgumentType.*;
 import static com.mojang.brigadier.arguments.StringArgumentType.*;
 import static dev.xpple.clientarguments.arguments.CItemArgument.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 import static net.minecraft.commands.suggestions.SuggestionContext.*;
 
@@ -83,7 +84,7 @@ public class CreativeTabCommand {
     }
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("ccreativetab")
+        dispatcher.register(command("creativetab")
             .then(literal("modify")
                 .then(argument("tab", string())
                     .suggests((ctx, builder) -> suggest(tabs.keySet(), builder))

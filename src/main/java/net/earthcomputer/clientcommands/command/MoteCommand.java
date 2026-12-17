@@ -5,12 +5,13 @@ import com.mojang.brigadier.CommandDispatcher;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
 
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class MoteCommand {
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cmote")//cmote for c emoticon but shortened because it sounds better
+        dispatcher.register(command("mote")//cmote for c emoticon but shortened because it sounds better
             .then(literal("yay")
                 .executes(ctx -> sendEmoticon("╲(｡◕‿◕｡)╱")))
                 .then(literal("nice")

@@ -23,11 +23,11 @@ import java.util.LinkedList;
 import java.util.ListIterator;
 import java.util.Random;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 
 public class SnakeCommand {
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("csnake")
+        dispatcher.register(command("snake")
                 .executes(ctx -> snake(ctx.getSource())));
     }
 

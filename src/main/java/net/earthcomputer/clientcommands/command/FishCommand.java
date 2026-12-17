@@ -20,6 +20,7 @@ import net.minecraft.world.item.Items;
 import java.util.Set;
 
 import static com.mojang.brigadier.arguments.IntegerArgumentType.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.earthcomputer.clientcommands.command.arguments.ClientItemPredicateArgument.*;
 import static net.earthcomputer.clientcommands.command.arguments.ItemAndEnchantmentsPredicateArgument.*;
 import static net.earthcomputer.clientcommands.command.arguments.WithStringArgument.*;
@@ -43,7 +44,7 @@ public class FishCommand {
             return; // fishing loot used level random in 1.8
         }
 
-        dispatcher.register(literal("cfish")
+        dispatcher.register(command("fish")
             .then(literal("list-goals")
                 .executes(ctx -> listGoals(ctx.getSource())))
             .then(literal("add-goal")

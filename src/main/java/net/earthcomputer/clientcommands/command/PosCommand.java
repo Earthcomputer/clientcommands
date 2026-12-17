@@ -15,13 +15,14 @@ import org.jspecify.annotations.Nullable;
 
 import static dev.xpple.clientarguments.arguments.CBlockPosArgument.*;
 import static dev.xpple.clientarguments.arguments.CDimensionArgument.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class PosCommand {
     // Syntax: "/cpos [to|from <dimension>] [from|to <dimension>] [<pos>]"
     // "/cpos to x to y", or "/cpos from x from y" are invalid
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cpos")
+        dispatcher.register(command("pos")
             .then(argument("pos", blockPos())
                     .executes(ctx -> convertCoords(ctx.getSource(),
                             getBlockPos(ctx, "pos"), null, null)))

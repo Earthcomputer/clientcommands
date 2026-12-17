@@ -21,7 +21,7 @@ public class CalcCommand {
     private static final Flag<Boolean> FLAG_PARSE = Flag.ofFlag("parse").build();
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        var ccalc = dispatcher.register(literal("ccalc")
+        var ccalc = dispatcher.register(command("calc")
             .then(argument("expr", expression())
                 .executes(ctx -> evaluateExpression(ctx.getSource(), getExpression(ctx, "expr")))));
         FLAG_PARSE.addToCommand(dispatcher, ccalc, ctx -> true);

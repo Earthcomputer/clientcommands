@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 import static com.mojang.brigadier.arguments.IntegerArgumentType.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class FramerateCommand {
@@ -18,7 +19,7 @@ public class FramerateCommand {
     };
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cfps")
+        dispatcher.register(command("fps")
             .executes(ctx -> getMaxFps(ctx.getSource()))
             .then(literal("unlimited")
                 .executes(ctx -> maxFps(ctx.getSource(), Integer.MAX_VALUE)))

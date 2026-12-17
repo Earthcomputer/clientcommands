@@ -6,12 +6,13 @@ import net.earthcomputer.clientcommands.features.ClientWeather;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.network.chat.Component;
 
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class WeatherCommand {
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cweather")
+        dispatcher.register(command("weather")
             .then(literal("clear").executes(ctx -> executeWeatherClear(ctx.getSource())))
             .then(literal("rain").executes(ctx -> executeWeatherRain(ctx.getSource())))
             .then(literal("thunder").executes(ctx -> executeWeatherThunder(ctx.getSource())))

@@ -32,6 +32,7 @@ import java.util.function.Function;
 import static dev.xpple.clientarguments.arguments.CBlockPosArgument.*;
 import static dev.xpple.clientarguments.arguments.CEntityArgument.*;
 import static dev.xpple.clientarguments.arguments.CNbtPathArgument.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class GetDataCommand {
@@ -75,7 +76,7 @@ public class GetDataCommand {
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
         for (AccessorType objType : TARGET_OBJECT_TYPES) {
             //noinspection unchecked
-            dispatcher.register((LiteralArgumentBuilder<FabricClientCommandSource>) objType.addArgumentsToBuilder(literal("cgetdata"), builder ->
+            dispatcher.register((LiteralArgumentBuilder<FabricClientCommandSource>) objType.addArgumentsToBuilder(command("getdata"), builder ->
                     builder.executes(ctx -> getData(ctx.getSource(), objType.getAccessor(ctx)))
                     .then(argument("path", nbtPath())
                         .executes(ctx -> getData(ctx.getSource(), objType.getAccessor(ctx), getNbtPath(ctx, "path"))))));

@@ -18,7 +18,7 @@ public class TooltipCommand {
     private static final Flag<Boolean> FLAG_ADVANCED = Flag.ofFlag("advanced").build();
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        var ctooltip = dispatcher.register(literal("ctooltip")
+        var ctooltip = dispatcher.register(command("tooltip")
             .then(literal("held")
                 .executes(ctx -> showTooltip(ctx.getSource(), ctx.getSource().getPlayer().getMainHandItem(), "held")))
             .then(literal("stack")

@@ -17,6 +17,7 @@ import java.util.function.Predicate;
 import static dev.xpple.clientarguments.arguments.CBlockPosArgument.*;
 import static dev.xpple.clientarguments.arguments.CBlockPredicateArgument.*;
 import static dev.xpple.clientarguments.arguments.CBlockStateArgument.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class GhostBlockCommand {
@@ -25,7 +26,7 @@ public class GhostBlockCommand {
     private static final SimpleCommandExceptionType FILL_FAILED_EXCEPTION = new SimpleCommandExceptionType(Component.translatable("commands.fill.failed"));
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cghostblock")
+        dispatcher.register(command("ghostblock")
             .then(literal("set")
                 .then(argument("pos", blockPos())
                     .then(argument("block", blockState())

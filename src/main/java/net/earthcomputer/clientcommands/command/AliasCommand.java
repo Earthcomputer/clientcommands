@@ -31,6 +31,7 @@ import java.util.IllegalFormatException;
 import java.util.regex.Pattern;
 
 import static com.mojang.brigadier.arguments.StringArgumentType.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class AliasCommand {
@@ -49,7 +50,7 @@ public class AliasCommand {
     private static final HashMap<String, String> aliasMap = loadAliases();
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("calias")
+        dispatcher.register(command("alias")
                 .then(literal("add")
                         .then(argument("key", string())
                                 .then(argument("command", greedyString())

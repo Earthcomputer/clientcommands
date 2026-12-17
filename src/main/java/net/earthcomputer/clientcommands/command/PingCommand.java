@@ -12,6 +12,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 
 import static dev.xpple.clientarguments.arguments.CGameProfileArgument.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class PingCommand {
@@ -20,7 +21,7 @@ public class PingCommand {
     private static final SimpleCommandExceptionType PLAYER_NOT_FOUND_EXCEPTION = new SimpleCommandExceptionType(Component.translatable("commands.cping.playerNotFound"));
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cping")
+        dispatcher.register(command("ping")
             .executes(ctx -> printPing(ctx.getSource()))
             .then(argument("player", gameProfile(true))
                 .executes(ctx -> printPing(ctx.getSource(), getSingleProfileArgument(ctx, "player"))))

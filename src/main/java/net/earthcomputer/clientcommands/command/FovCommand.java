@@ -6,12 +6,13 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.network.chat.Component;
 
 import static com.mojang.brigadier.arguments.IntegerArgumentType.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class FovCommand {
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cfov")
+        dispatcher.register(command("fov")
             .then(argument("fov", integer(0, 360))
                 .executes(ctx -> setFov(ctx.getSource(), getInteger(ctx, "fov"))))
             .then(literal("normal")

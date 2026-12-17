@@ -48,6 +48,7 @@ import java.util.List;
 import java.util.Map;
 
 import static com.mojang.brigadier.arguments.StringArgumentType.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 import static net.minecraft.commands.suggestions.SuggestionContext.*;
 
@@ -72,7 +73,7 @@ public class KitCommand {
     }
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("ckit")
+        dispatcher.register(command("kit")
                 .then(literal("create")
                         .then(argument("name", string())
                                 .executes(ctx -> create(ctx.getSource(), getString(ctx, "name")))))

@@ -15,6 +15,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 import static com.mojang.brigadier.arguments.StringArgumentType.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class WikiCommand {
@@ -25,7 +26,7 @@ public class WikiCommand {
 
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cwiki")
+        dispatcher.register(command("wiki")
             .then(argument("page", greedyString())
                 .executes(ctx -> displayWikiPage(ctx.getSource(), getString(ctx, "page")))));
     }

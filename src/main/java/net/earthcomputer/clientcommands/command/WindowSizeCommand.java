@@ -7,11 +7,12 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import org.lwjgl.sdl.SDLVideo;
 
 import static com.mojang.brigadier.arguments.IntegerArgumentType.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class WindowSizeCommand {
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cwindowsize")
+        dispatcher.register(command("windowsize")
             .then(argument("width", integer(0))
                 .then(argument("height", integer(0))
                     .executes(ctx -> setWindowSize(ctx.getSource(), getInteger(ctx, "width"), getInteger(ctx, "height"))))));

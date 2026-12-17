@@ -85,7 +85,7 @@ public class ChorusManipulation {
             Component component = Component.translatable("playerManip.uncracked")
                     .withStyle(ChatFormatting.RED)
                     .append(" ")
-                    .append(CComponentUtil.getCommandTextComponent("commands.client.crack", "/ccrackrng"));
+                    .append(CComponentUtil.getCommandTextComponent("commands.client.crack", "/" + commandName("crackrng")));
             sendFeedback(component);
             return 0;
         }

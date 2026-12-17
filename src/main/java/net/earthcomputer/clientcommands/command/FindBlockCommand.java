@@ -30,7 +30,7 @@ public class FindBlockCommand {
     public static final Flag<Boolean> FLAG_KEEP_SEARCHING = Flag.ofFlag("keep-searching").build();
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        var cfindblock = dispatcher.register(literal("cfindblock")
+        var cfindblock = dispatcher.register(command("findblock")
             .then(argument("block", withString(blockPredicate()))
                 .executes(ctx -> {
                     var blockWithString = getWithString(ctx, "block", ClientBlockPredicateArgument.ParseResult.class);

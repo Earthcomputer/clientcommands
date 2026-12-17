@@ -10,12 +10,13 @@ import net.minecraft.world.phys.Vec2;
 
 import static dev.xpple.clientarguments.arguments.CBlockPosArgument.*;
 import static dev.xpple.clientarguments.arguments.CRotationArgument.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class LookCommand {
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("clook")
+        dispatcher.register(command("look")
             .then(literal("block")
                 .then(argument("pos", blockPos())
                     .executes(ctx -> lookBlock(ctx.getSource(), getBlockPos(ctx, "pos")))))

@@ -48,13 +48,12 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class PredictLootCommand {
     public static final Flag<Boolean> FLAG_KEEP_SEARCHING = Flag.ofFlag("keep-searching").build();
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        var cpredictloot = dispatcher.register(literal("cpredictloot")
+        var cpredictloot = dispatcher.register(command("predictloot")
             .executes(PredictLootCommand::predictLoot));
         FLAG_KEEP_SEARCHING.addToCommand(dispatcher, cpredictloot, ctx -> true);
     }
@@ -64,7 +63,7 @@ public class PredictLootCommand {
         boolean keepSearching = getFlag(ctx, FLAG_KEEP_SEARCHING);
         String taskName = TaskManager.addTask("cpredictloot", new PredictLootTask(keepSearching));
         if (keepSearching) {
-            sendFeedback(Component.translatable("commands.cpredictloot.starting.keepSearching", CComponentUtil.getCommandTextComponent("commands.client.cancel", "/ctask stop " + taskName)));
+            sendFeedback(Component.translatable("commands.cpredictloot.starting.keepSearching", CComponentUtil.getCancelTaskTextComponent(taskName)));
         } else {
             sendFeedback(Component.translatable("commands.cpredictloot.starting"));
         }

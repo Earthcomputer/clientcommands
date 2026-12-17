@@ -25,13 +25,14 @@ import java.util.Random;
 import java.util.stream.Stream;
 
 import static com.mojang.brigadier.arguments.IntegerArgumentType.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class MinesweeperCommand {
     private static final SimpleCommandExceptionType TOO_MANY_MINES_EXCEPTION = new SimpleCommandExceptionType(Component.translatable("commands.cminesweeper.tooManyMines"));
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cminesweeper")
+        dispatcher.register(command("minesweeper")
             .executes(ctx -> minesweeper(ctx.getSource(), 9, 9, 10))
             .then(literal("beginner")
                 .executes(ctx -> minesweeper(ctx.getSource(), 9, 9, 10)))

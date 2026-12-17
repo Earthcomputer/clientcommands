@@ -6,12 +6,12 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 
 public class ShrugCommand {
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cshrug")
+        dispatcher.register(command("shrug")
             .executes(ctx -> shrug(ctx.getSource())));
     }
 

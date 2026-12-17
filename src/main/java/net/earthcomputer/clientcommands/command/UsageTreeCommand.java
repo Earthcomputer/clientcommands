@@ -30,7 +30,7 @@ public class UsageTreeCommand {
     @SuppressWarnings("unchecked")
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
         var cusagetree = dispatcher.register(
-            literal("cusagetree")
+            command("usagetree")
                 .executes(ctx -> usage(ctx.getSource(), getFlag(ctx, FLAG_DISPATCHER).apply(dispatcher)))
                 .then(
                     argument("command", greedyString())

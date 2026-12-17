@@ -8,12 +8,13 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.network.chat.Component;
 
 import static dev.xpple.clientarguments.arguments.CEntityArgument.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class RenderCommand {
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("crender")
+        dispatcher.register(command("render")
             .then(literal("enable")
                 .then(literal("entities")
                     .then(argument("filter", entities())

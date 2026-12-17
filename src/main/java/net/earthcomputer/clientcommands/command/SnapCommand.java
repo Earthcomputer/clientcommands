@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 
 import static dev.xpple.clientarguments.arguments.CVec3Argument.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class SnapCommand {
@@ -19,7 +20,7 @@ public class SnapCommand {
     private static final SimpleCommandExceptionType CANNOT_FIT_EXCEPTION = new SimpleCommandExceptionType(Component.translatable("commands.csnap.cannotFit"));
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("csnap")
+        dispatcher.register(command("snap")
             .executes(ctx -> snap(ctx.getSource()))
             .then(argument("pos", vec3())
                 .executes(ctx -> snap(ctx.getSource(), getVec3(ctx, "pos")))));

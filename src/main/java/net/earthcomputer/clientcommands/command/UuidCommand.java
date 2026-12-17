@@ -11,13 +11,14 @@ import net.minecraft.network.chat.HoverEvent;
 
 import java.util.UUID;
 
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.earthcomputer.clientcommands.command.arguments.EntityUUIDArgument.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class UuidCommand {
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cuuid")
+        dispatcher.register(command("uuid")
             .then(argument("entity", entityUuid())
                 .executes(ctx -> getUuid(ctx.getSource(), getEntityUuid(ctx, "entity")))));
     }

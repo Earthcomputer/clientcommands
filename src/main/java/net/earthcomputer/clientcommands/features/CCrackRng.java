@@ -122,7 +122,7 @@ public class CCrackRng {
         if (attemptCount == 1) {
             Component message = Component.translatable("commands.ccrackrng.starting")
                 .append(" ")
-                .append(CComponentUtil.getCommandTextComponent("commands.client.cancel", "/ctask stop " + currentTaskName));
+                .append(CComponentUtil.getCancelTaskTextComponent(currentTaskName));
             ClientCommandHelper.sendFeedback(message);
         }
     }

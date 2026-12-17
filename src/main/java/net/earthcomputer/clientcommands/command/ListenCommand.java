@@ -54,6 +54,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.earthcomputer.clientcommands.command.arguments.PacketTypeArgument.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
@@ -73,7 +74,7 @@ public class ListenCommand {
     }
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("clisten")
+        dispatcher.register(command("listen")
             .then(literal("add")
                 .then(argument("packet", packet())
                     .executes(ctx -> add(ctx.getSource(), getPacket(ctx, "packet")))))

@@ -43,6 +43,7 @@ import java.util.stream.Stream;
 
 import static com.mojang.brigadier.arguments.StringArgumentType.*;
 import static dev.xpple.clientarguments.arguments.CGameProfileArgument.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class TwoPlayerGame<T, S extends Screen> {
@@ -51,9 +52,9 @@ public class TwoPlayerGame<T, S extends Screen> {
     private static final SimpleCommandExceptionType NO_GAME_WITH_PLAYER_EXCEPTION = new SimpleCommandExceptionType(Component.translatable("twoPlayerGame.noGameWithPlayer"));
     private static final SimpleCommandExceptionType ALREADY_IN_GAME_EXCEPTION = new SimpleCommandExceptionType(Component.translatable("twoPlayerGame.alreadyInGame"));
 
-    public static final TwoPlayerGame<TicTacToeCommand.TicTacToeGame, TicTacToeCommand.TicTacToeGameScreen> TIC_TAC_TOE_GAME_TYPE = register(new TwoPlayerGame<>("commands.ctictactoe.name", "ctictactoe", Identifier.fromNamespaceAndPath("clientcommands", "tictactoe"), (opponent, firstPlayer) -> new TicTacToeCommand.TicTacToeGame(opponent, firstPlayer ? TicTacToeCommand.TicTacToeGame.Mark.CROSS : TicTacToeCommand.TicTacToeGame.Mark.NOUGHT), TicTacToeCommand.TicTacToeGameScreen::new));
-    public static final TwoPlayerGame<ConnectFourCommand.ConnectFourGame, ConnectFourCommand.ConnectFourGameScreen> CONNECT_FOUR_GAME_TYPE = register(new TwoPlayerGame<>("commands.cconnectfour.name", "cconnectfour", Identifier.fromNamespaceAndPath("clientcommands", "connectfour"), (opponent, firstPlayer) -> new ConnectFourCommand.ConnectFourGame(opponent, firstPlayer ? ConnectFourCommand.Piece.RED : ConnectFourCommand.Piece.YELLOW), ConnectFourCommand.ConnectFourGameScreen::new));
-    public static final TwoPlayerGame<ChessGame, ChessScreen> CHESS_TYPE = register(new TwoPlayerGame<>("commands.cchess.name", "cchess", Identifier.fromNamespaceAndPath("clientcommands", "chess"), (opponent, firstPlayer) -> new ChessGame(opponent, firstPlayer ? ChessColor.WHITE : ChessColor.BLACK), ChessScreen::new));
+    public static final TwoPlayerGame<TicTacToeCommand.TicTacToeGame, TicTacToeCommand.TicTacToeGameScreen> TIC_TAC_TOE_GAME_TYPE = register(new TwoPlayerGame<>("commands.ctictactoe.name", "tictactoe", Identifier.fromNamespaceAndPath("clientcommands", "tictactoe"), (opponent, firstPlayer) -> new TicTacToeCommand.TicTacToeGame(opponent, firstPlayer ? TicTacToeCommand.TicTacToeGame.Mark.CROSS : TicTacToeCommand.TicTacToeGame.Mark.NOUGHT), TicTacToeCommand.TicTacToeGameScreen::new));
+    public static final TwoPlayerGame<ConnectFourCommand.ConnectFourGame, ConnectFourCommand.ConnectFourGameScreen> CONNECT_FOUR_GAME_TYPE = register(new TwoPlayerGame<>("commands.cconnectfour.name", "connectfour", Identifier.fromNamespaceAndPath("clientcommands", "connectfour"), (opponent, firstPlayer) -> new ConnectFourCommand.ConnectFourGame(opponent, firstPlayer ? ConnectFourCommand.Piece.RED : ConnectFourCommand.Piece.YELLOW), ConnectFourCommand.ConnectFourGameScreen::new));
+    public static final TwoPlayerGame<ChessGame, ChessScreen> CHESS_TYPE = register(new TwoPlayerGame<>("commands.cchess.name", "chess", Identifier.fromNamespaceAndPath("clientcommands", "chess"), (opponent, firstPlayer) -> new ChessGame(opponent, firstPlayer ? ChessColor.WHITE : ChessColor.BLACK), ChessScreen::new));
 
     private final Component translation;
     private final String command;
@@ -141,7 +142,7 @@ public class TwoPlayerGame<T, S extends Screen> {
         final Minecraft mc = Minecraft.getInstance();
         final ClientPacketListener connection = mc.getConnection();
         assert connection != null;
-        return literal(this.command)
+        return command(this.command)
             .then(literal("start")
                 .then(argument("opponent", gameProfile(true))
                     .executes(ctx -> this.start(ctx.getSource(), getSingleProfileArgument(ctx, "opponent")))))
@@ -224,7 +225,7 @@ public class TwoPlayerGame<T, S extends Screen> {
         if (packet.accept() && game.getPendingInvites().remove(opponent.getProfile().id())) {
             packet.game().addNewGame(opponent, true);
 
-            Component clickable = CComponentUtil.getCommandTextComponent("twoPlayerGame.clickToMakeYourMove", "/" + game.command + " open " + sender);
+            Component clickable = CComponentUtil.getCommandTextComponent("twoPlayerGame.clickToMakeYourMove", "/" + commandName(game.command) + " open " + sender);
             ClientCommandHelper.sendFeedback(Component.translatable("c2cpacket.startTwoPlayerGameC2CPacket.incoming.accepted", sender, game.translate()).append(" [").append(clickable).append("]"));
         } else {
             game.getActiveGames().remove(opponent.getProfile().id());

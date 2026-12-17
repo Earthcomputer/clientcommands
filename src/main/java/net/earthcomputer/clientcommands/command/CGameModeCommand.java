@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 
 import static dev.xpple.clientarguments.arguments.CStringRepresentableArgument.*;
 import static dev.xpple.clientarguments.arguments.CGameProfileArgument.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class CGameModeCommand {
@@ -22,7 +23,7 @@ public class CGameModeCommand {
     private static final SimpleCommandExceptionType PLAYER_NOT_FOUND_EXCEPTION = new SimpleCommandExceptionType(Component.translatable("commands.cgamemode.playerNotFound"));
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cgamemode")
+        dispatcher.register(command("gamemode")
             .then(literal("query")
                 .then(argument("player", gameProfile(true))
                     .executes(ctx -> getPlayerGameMode(ctx.getSource(), getSingleProfileArgument(ctx, "player")))))

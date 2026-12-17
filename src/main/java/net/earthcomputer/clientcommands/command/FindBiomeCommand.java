@@ -33,7 +33,7 @@ public class FindBiomeCommand {
 
     @SuppressWarnings("unchecked")
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        var cfindbiome = dispatcher.register(literal("cfindbiome")
+        var cfindbiome = dispatcher.register(command("findbiome")
             .then(argument("biome", withString(resource(Registries.BIOME)))
                 .executes(ctx -> {
                     var biomeWithString = getWithString(ctx, "biome", Holder.Reference.class);

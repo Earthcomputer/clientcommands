@@ -7,12 +7,12 @@ import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.permissions.PermissionSet;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 
 public class PermissionLevelCommand {
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cpermissionlevel")
+        dispatcher.register(command("permissionlevel")
             .executes(ctx -> getPermissionLevel(ctx.getSource())));
     }
 

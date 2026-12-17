@@ -10,12 +10,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 
 import static dev.xpple.clientarguments.arguments.CIdentifierArgument.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class CStopSoundCommand {
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        var builder = literal("cstopsound");
+        var builder = command("stopsound");
 
         for (SoundSource source : SoundSource.values()) {
             builder.then(buildArguments(source, source.getName()));

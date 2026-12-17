@@ -55,6 +55,8 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
+
 public class PlayerRandCracker {
 
     // ===== RNG IMPLEMENTATION ===== //
@@ -614,7 +616,7 @@ public class PlayerRandCracker {
             )),
             UNKNOWN_SEED(false, args -> List.of(Component.translatable("playerManip.uncracked")
                 .append(" ")
-                .append(CComponentUtil.getCommandTextComponent("commands.client.crack", "/ccrackrng"))
+                .append(CComponentUtil.getCommandTextComponent("commands.client.crack", "/" + commandName("crackrng")))
                 .withStyle(ChatFormatting.RED))),
             SUCCESS(true, (Function<Object[], List<MutableComponent>>) null),
             ;

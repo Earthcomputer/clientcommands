@@ -13,7 +13,7 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 public class CTitleCommand {
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("ctitle")
+        dispatcher.register(command("title")
             .then(literal("clear")
                 .executes(ctx -> executeClear(ctx.getSource())))
             .then(literal("reset")

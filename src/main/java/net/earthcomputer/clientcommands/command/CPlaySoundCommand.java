@@ -16,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import static com.mojang.brigadier.arguments.FloatArgumentType.*;
 import static dev.xpple.clientarguments.arguments.CIdentifierArgument.*;
 import static dev.xpple.clientarguments.arguments.CVec3Argument.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class CPlaySoundCommand {
@@ -28,7 +29,7 @@ public class CPlaySoundCommand {
             builder.then(buildArguments(source));
         }
 
-        dispatcher.register(literal("cplaysound").then(builder));
+        dispatcher.register(command("playsound").then(builder));
     }
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> buildArguments(SoundSource source) {

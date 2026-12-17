@@ -1,12 +1,15 @@
 package net.earthcomputer.clientcommands.command;
 
 import com.demonwav.mcdev.annotations.Translatable;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.earthcomputer.clientcommands.Configs;
 import net.earthcomputer.clientcommands.interfaces.IClientSuggestionsProvider;
 import net.earthcomputer.clientcommands.server.ClientCommandsServer;
 import net.earthcomputer.clientcommands.util.BuildInfo;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
@@ -46,6 +49,14 @@ public class ClientCommandHelper {
         }
 
         throw MUST_BE_INSTALLED_EXCEPTION.create();
+    }
+
+    public static LiteralArgumentBuilder<FabricClientCommandSource> command(String name) {
+        return ClientCommands.literal(commandName(name));
+    }
+
+    public static String commandName(String name) {
+        return Configs.getCommandPrefix() + name;
     }
 
     public static <T> T getFlag(CommandContext<FabricClientCommandSource> ctx, Flag<T> flag) {

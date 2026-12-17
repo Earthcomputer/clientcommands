@@ -107,7 +107,7 @@ public class FindItemCommand {
 
     @SuppressWarnings("unchecked")
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        var cfinditem = dispatcher.register(literal("cfinditem")
+        var cfinditem = dispatcher.register(command("finditem")
             .then(argument("item", withString(itemPredicate()))
                 .executes(ctx ->
                     findItem(ctx,
@@ -127,7 +127,7 @@ public class FindItemCommand {
         if (keepSearching) {
             ctx.getSource().sendFeedback(Component.translatable("commands.cfinditem.starting.keepSearching", item.string())
                     .append(" ")
-                    .append(CComponentUtil.getCommandTextComponent("commands.client.cancel", "/ctask stop " + taskName)));
+                    .append(CComponentUtil.getCancelTaskTextComponent(taskName)));
         } else {
             ctx.getSource().sendFeedback(Component.translatable("commands.cfinditem.starting", item.string()));
         }

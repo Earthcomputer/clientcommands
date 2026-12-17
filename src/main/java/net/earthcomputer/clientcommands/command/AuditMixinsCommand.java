@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.loader.api.FabricLoader;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 
 public class AuditMixinsCommand {
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
@@ -14,7 +14,7 @@ public class AuditMixinsCommand {
         if (!enableAuditMixins) {
             return;
         }
-        dispatcher.register(literal("cauditmixins").executes(ctx -> auditMixins()));
+        dispatcher.register(command("auditmixins").executes(ctx -> auditMixins()));
     }
 
     private static int auditMixins() {

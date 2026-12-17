@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static dev.xpple.clientarguments.arguments.CMessageArgument.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class ReplyCommand {
@@ -54,10 +55,10 @@ public class ReplyCommand {
     }
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        var command = dispatcher.register(literal("creply")
+        var command = dispatcher.register(command("reply")
             .then(argument("message", message())
                 .executes(ctx -> reply(ctx.getSource(), getMessage(ctx, "message")))));
-        dispatcher.register(literal("cr").redirect(command));
+        dispatcher.register(command("r").redirect(command));
     }
 
     public static int reply(FabricClientCommandSource source, Component message) throws CommandSyntaxException {

@@ -6,11 +6,11 @@ import net.earthcomputer.clientcommands.util.BuildInfo;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.network.chat.Component;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 
 public class BuildInfoCommand {
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("cbuildinfo")
+        dispatcher.register(command("buildinfo")
             .executes(ctx -> buildInfo(ctx.getSource())));
     }
 

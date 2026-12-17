@@ -8,12 +8,13 @@ import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
 
 import static dev.xpple.clientarguments.arguments.CTimeArgument.*;
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.*;
 
 public class CTimeCommand {
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("ctime")
+        dispatcher.register(command("time")
             .then(literal("query")
                 .then(literal("day")
                     .executes(ctx -> executeQueryDay(ctx.getSource())))

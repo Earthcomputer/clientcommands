@@ -47,6 +47,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
+
 public final class CComponentUtil {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<UUID, Callback> callbacks = new ConcurrentHashMap<>();
@@ -56,20 +58,20 @@ public final class CComponentUtil {
 
     public static Component getLookCoordsTextComponent(BlockPos pos) {
         return getCommandTextComponent(Component.translatable("commands.client.blockpos", pos.getX(), pos.getY(), pos.getZ()),
-            String.format("/clook block %d %d %d", pos.getX(), pos.getY(), pos.getZ()));
+            String.format("/%s block %d %d %d", commandName("look"), pos.getX(), pos.getY(), pos.getZ()));
     }
 
     public static Component getLookCoordsTextComponent(MutableComponent component, BlockPos pos) {
-        return getCommandTextComponent(component, String.format("/clook block %d %d %d", pos.getX(), pos.getY(), pos.getZ()));
+        return getCommandTextComponent(component, String.format("/%s block %d %d %d", commandName("look"), pos.getX(), pos.getY(), pos.getZ()));
     }
 
     public static Component getGlowCoordsTextComponent(BlockPos pos) {
         return getCommandTextComponent(Component.translatable("commands.client.blockpos", pos.getX(), pos.getY(), pos.getZ()),
-            String.format("/cglow block %d %d %d 10", pos.getX(), pos.getY(), pos.getZ()));
+            String.format("/%s block %d %d %d 10", commandName("glow"), pos.getX(), pos.getY(), pos.getZ()));
     }
 
     public static Component getGlowButtonTextComponent(BlockPos pos) {
-        return getCommandTextComponent(Component.translatable("commands.client.glow"), String.format("/cglow block %d %d %d 60", pos.getX(), pos.getY(), pos.getZ()));
+        return getCommandTextComponent(Component.translatable("commands.client.glow"), String.format("/%s block %d %d %d 60", commandName("glow"), pos.getX(), pos.getY(), pos.getZ()));
     }
 
     public static Component getGlowButtonTextComponent(Entity entity) {
@@ -77,7 +79,11 @@ public final class CComponentUtil {
     }
 
     public static Component getGlowButtonTextComponent(UUID uuid) {
-        return getCommandTextComponent(Component.translatable("commands.client.glow"), "/cglow entities " + uuid);
+        return getCommandTextComponent(Component.translatable("commands.client.glow"), "/" + commandName("glow") + " entities " + uuid);
+    }
+
+    public static Component getCancelTaskTextComponent(String taskName) {
+        return getCommandTextComponent("commands.client.cancel", "/" + commandName("task") + " stop " + taskName);
     }
 
     public static Component getCommandTextComponent(@Translatable String translationKey, String command) {
@@ -98,7 +104,7 @@ public final class CComponentUtil {
     public static ClickEvent callbackClickEvent(Runnable callback, long timeoutNanos) {
         UUID callbackId = UUID.randomUUID();
         callbacks.put(callbackId, new Callback(callback, System.nanoTime() + timeoutNanos));
-        return new ClickEvent.RunCommand("/ccallback " + callbackId);
+        return new ClickEvent.RunCommand("/" + commandName("callback") + " " + callbackId);
     }
 
     public static Component getLinkTextComponent(@Translatable String translationKey, String url) {

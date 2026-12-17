@@ -11,6 +11,7 @@ import net.earthcomputer.clientcommands.features.FishingCracker;
 import net.earthcomputer.clientcommands.features.PlayerRandCracker;
 import net.earthcomputer.clientcommands.features.ServerBrandManager;
 import net.earthcomputer.clientcommands.util.MultiVersionCompat;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 
@@ -202,4 +203,19 @@ public class Configs {
 
     @Config
     public static boolean disableFriendsOnlyChatRestriction = false;
+
+    @Config(setter = @Config.Setter("setCommandPrefix"))
+    private static String commandPrefix = "c";
+    public static String getCommandPrefix() {
+        return commandPrefix;
+    }
+    public static void setCommandPrefix(String commandPrefix) {
+        if (commandPrefix.isEmpty()) {
+            commandPrefix = "c";
+        }
+        Configs.commandPrefix = commandPrefix;
+
+        // re-registers commands too
+        ClientCommands.refreshCommandCompletions();
+    }
 }

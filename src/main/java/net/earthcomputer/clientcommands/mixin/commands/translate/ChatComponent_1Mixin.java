@@ -18,6 +18,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
+import static net.earthcomputer.clientcommands.command.ClientCommandHelper.*;
+
 @Mixin(targets = "net/minecraft/client/gui/components/ChatComponent$1")
 public abstract class ChatComponent_1Mixin {
     @WrapOperation(method = "accept", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;handleMessage(IFLnet/minecraft/util/FormattedCharSequence;)Z"))
@@ -58,6 +60,6 @@ public abstract class ChatComponent_1Mixin {
 
     @Unique
     private static boolean isTranslating(String value) {
-        return value.startsWith(Commands.COMMAND_PREFIX + TranslateCommand.COMMAND_NAME);
+        return value.startsWith(Commands.COMMAND_PREFIX + commandName(TranslateCommand.COMMAND_NAME));
     }
 }
