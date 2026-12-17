@@ -28,6 +28,7 @@
     "events.EntityMixin",
     "events.ExperienceOrbMixin",
     "events.MinecraftMixin",
+    "friendsonly.MinecraftMixin",
     "lengthextender.EditBoxMixin",
     "lengthextender.StringUtilMixin",
     "rngevents.AnvilMenuMixin",

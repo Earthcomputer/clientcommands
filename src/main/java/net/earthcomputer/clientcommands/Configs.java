@@ -199,4 +199,7 @@ public class Configs {
 
     @Config(readOnly = true)
     public static int overriddenFps = 0;
+
+    @Config
+    public static boolean disableFriendsOnlyChatRestriction = false;
 }
