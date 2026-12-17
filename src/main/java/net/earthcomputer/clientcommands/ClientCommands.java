@@ -139,7 +139,10 @@ public class ClientCommands implements ClientModInitializer {
 
         // alias the config command if the prefix has changed
         if (!"c".equals(Configs.getCommandPrefix())) {
-            dispatcher.register(ClientCommandHelper.command("config").redirect(dispatcher.getRoot().getChild("cconfig")));
+            // workaround https://github.com/Mojang/brigadier/issues/46 by registering subcommand now
+            var cconfig = dispatcher.register(net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal("cconfig")
+                .then(net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal("clientcommands")));
+            dispatcher.register(ClientCommandHelper.command("config").redirect(cconfig));
         }
 
         AliasCommand.register(dispatcher);
