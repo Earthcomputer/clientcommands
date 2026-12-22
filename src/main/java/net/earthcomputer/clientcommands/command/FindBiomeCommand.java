@@ -11,7 +11,6 @@ import net.earthcomputer.clientcommands.util.CComponentUtil;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
@@ -107,7 +106,7 @@ public class FindBiomeCommand {
                     )
                 );
                 if (Configs.playCompletionSound) {
-                    sendSound(SimpleSoundInstance.forUI(Holder.direct(SoundEvents.EXPERIENCE_ORB_PICKUP), 1.0F, 1.0F));
+                    sendSound(SoundEvents.EXPERIENCE_ORB_PICKUP);
                 }
             }
         }
