@@ -8,6 +8,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.DataResult;
 import it.unimi.dsi.fastutil.longs.LongIterator;
+import net.earthcomputer.clientcommands.Configs;
 import net.earthcomputer.clientcommands.command.arguments.WithStringArgument;
 import net.earthcomputer.clientcommands.features.ClientcommandsDataQueryHandler;
 import net.earthcomputer.clientcommands.features.ServerPermissions;
@@ -37,6 +38,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.Permissions;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -228,7 +230,10 @@ public class FindItemCommand {
 
         @Override
         public void onCompleted() {
-            ClientCommandHelper.sendFeedback(Component.translatable("commands.cfinditem.total", totalFound, searchingForName).withStyle(ChatFormatting.BOLD));
+            sendFeedback(Component.translatable("commands.cfinditem.total", totalFound, searchingForName).withStyle(ChatFormatting.BOLD));
+            if (Configs.playCompletionSound) {
+                sendSound(SoundEvents.EXPERIENCE_ORB_PICKUP);
+            }
         }
 
         @Override
@@ -654,9 +659,9 @@ public class FindItemCommand {
             activeTasks.remove(requestId);
             switch (reason) {
                 case COMPLETED -> {}
-                case CANCELLED -> ClientCommandHelper.sendError(Component.translatable("commands.cfinditem.server.cancelled"));
-                case NO_PERMISSION -> ClientCommandHelper.sendError(Component.translatable("commands.cfinditem.server.noPermission"));
-                case INVALID_ITEM -> ClientCommandHelper.sendError(Component.translatable("commands.cfinditem.server.invalidItem"));
+                case CANCELLED -> sendError(Component.translatable("commands.cfinditem.server.cancelled"));
+                case NO_PERMISSION -> sendError(Component.translatable("commands.cfinditem.server.noPermission"));
+                case INVALID_ITEM -> sendError(Component.translatable("commands.cfinditem.server.invalidItem"));
             }
             _break();
         }

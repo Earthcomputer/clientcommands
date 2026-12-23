@@ -17,9 +17,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.multiplayer.ClientSuggestionContext;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.Permissions;
+import net.minecraft.sounds.SoundEvent;
 
 import java.net.URI;
 import java.util.Objects;
@@ -97,6 +101,14 @@ public class ClientCommandHelper {
 
     public static void sendFeedback(Component message) {
         Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(message);
+    }
+
+    public static void sendSound(SoundInstance sound) {
+        Minecraft.getInstance().getSoundManager().play(sound);
+    }
+
+    public static void sendSound(SoundEvent soundEvent) {
+        sendSound(SimpleSoundInstance.forUI(Holder.direct(soundEvent), 1.0F, 1.0F));
     }
 
     public static void sendRequiresRelog() {

@@ -219,4 +219,7 @@ public class Configs {
     public static void onChangeCommandPrefix(String oldPrefix, String newPrefix) {
         ClientCommandHelper.sendRequiresRelog();
     }
+
+    @Config
+    public static boolean playCompletionSound = true;
 }
